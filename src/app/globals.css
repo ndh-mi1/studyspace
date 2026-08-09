@@ -1,26 +1,294 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  *, *::before, *::after {
+    image-rendering: auto;
+  }
+  
+  body {
+    background-color: #111111;
+    color: #F3EFE7;
+    overflow-x: hidden;
+  }
+  
+  ::selection {
+    background-color: #34D399;
+    color: #111111;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* === PIXEL PANEL: The main warm cream surface === */
+  .pixel-panel {
+    background-color: #F3EFE7;
+    border: 2px solid #2a2a2a;
+    box-shadow: 3px 3px 0px #1a1a1a;
+    color: #1a1a1a;
+  }
+  
+  /* === PIXEL PANEL DARK: Dark surface panel === */
+  .pixel-panel-dark {
+    background-color: #1a1a1a;
+    border: 2px solid #2a2a2a;
+    box-shadow: 3px 3px 0px #111111;
+    color: #F3EFE7;
+  }
+
+  /* === PIXEL INSET: Sunken/recessed areas like displays === */
+  .pixel-inset {
+    background-color: #0d1117;
+    border: 2px solid #2a2a2a;
+    box-shadow: inset 2px 2px 0px rgba(0,0,0,0.5), inset -1px -1px 0px rgba(255,255,255,0.05);
+  }
+
+  /* === PIXEL BUTTON: Tactile retro button === */
+  .pixel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    background-color: #F3EFE7;
+    border: 2px solid #2a2a2a;
+    box-shadow: 3px 3px 0px #1a1a1a;
+    color: #1a1a1a;
+    font-family: var(--font-pixel), monospace;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.025em;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    user-select: none;
+  }
+  .pixel-btn:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0px #1a1a1a;
+  }
+  .pixel-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0px 0px 0px #1a1a1a;
+  }
+
+  /* Mint/green variant */
+  .pixel-btn-mint {
+    background-color: #34D399;
+    color: #111111;
+    border-color: #059669;
+    box-shadow: 3px 3px 0px #059669;
+  }
+  .pixel-btn-mint:hover {
+    box-shadow: 2px 2px 0px #059669;
+  }
+  .pixel-btn-mint:active {
+    box-shadow: 0px 0px 0px #059669;
+  }
+
+  /* Dark variant */
+  .pixel-btn-dark {
+    background-color: #1a1a1a;
+    color: #F3EFE7;
+    border-color: #2a2a2a;
+    box-shadow: 3px 3px 0px #111111;
+  }
+  .pixel-btn-dark:hover {
+    box-shadow: 2px 2px 0px #111111;
+  }
+  .pixel-btn-dark:active {
+    box-shadow: 0px 0px 0px #111111;
+  }
+
+  /* Small variant */
+  .pixel-btn-sm {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.7rem;
+    box-shadow: 2px 2px 0px #1a1a1a;
+  }
+  .pixel-btn-sm:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #1a1a1a;
+  }
+  .pixel-btn-sm:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px #1a1a1a;
+  }
+
+  /* === PIXEL BADGE/PILL === */
+  .pixel-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.6rem;
+    background-color: #1a1a1a;
+    border: 1.5px solid #2a2a2a;
+    color: #34D399;
+    font-family: var(--font-pixel), monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* === PIXEL TAB === */
+  .pixel-tab {
+    padding: 0.4rem 1rem;
+    background-color: #E6DFD1;
+    border: 2px solid #2a2a2a;
+    border-bottom: none;
+    color: #666;
+    font-family: var(--font-pixel), monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+    margin-bottom: -2px;
+    position: relative;
+  }
+  .pixel-tab.active,
+  .pixel-tab:hover {
+    background-color: #F3EFE7;
+    color: #1a1a1a;
+    z-index: 1;
+  }
+
+  /* === PIXEL INPUT === */
+  .pixel-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    background-color: #0d1117;
+    border: 2px solid #2a2a2a;
+    box-shadow: inset 2px 2px 0px rgba(0,0,0,0.3);
+    color: #F3EFE7;
+    font-family: var(--font-inter), sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+  }
+  .pixel-input::placeholder {
+    color: #555;
+  }
+  .pixel-input:focus {
+    border-color: #34D399;
+  }
+
+  /* === PIXEL DIVIDER === */
+  .pixel-divider {
+    height: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      #2a2a2a 0px,
+      #2a2a2a 4px,
+      transparent 4px,
+      transparent 8px
+    );
+    opacity: 0.5;
+  }
+
+  /* === CRT SCANLINE OVERLAY === */
+  .crt-overlay {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    opacity: 0.4;
+  }
+
+  /* === PIXEL WINDOW: Desktop app window chrome === */
+  .pixel-window {
+    border: 2px solid #2a2a2a;
+    box-shadow: 4px 4px 0px #1a1a1a;
+    overflow: hidden;
+  }
+  .pixel-window-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    background-color: #1a1a1a;
+    border-bottom: 2px solid #2a2a2a;
+    font-family: var(--font-pixel), monospace;
+    font-size: 0.7rem;
+    color: #F3EFE7;
+  }
+  .pixel-window-dot {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid;
+    display: inline-block;
+  }
+  .pixel-window-body {
+    background-color: #F3EFE7;
+    padding: 1rem;
+  }
 }
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #1a1a1a;
+  border-left: 2px solid #2a2a2a;
+}
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border: 1px solid #2a2a2a;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #444;
+}
+
+/* Custom scrollbar for inner panels */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #333;
+  border: 1px solid #2a2a2a;
+}
+
+/* === RANGE SLIDER RETRO === */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: #2a2a2a;
+  border: 1px solid #333;
+  outline: none;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: #F3EFE7;
+  border: 2px solid #2a2a2a;
+  box-shadow: 1px 1px 0px #1a1a1a;
+  cursor: pointer;
+}
+input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: #F3EFE7;
+  border: 2px solid #2a2a2a;
+  box-shadow: 1px 1px 0px #1a1a1a;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+/* === STAGGER ANIMATIONS === */
+.stagger-1 { animation: fadeUp 0.5s ease-out 100ms forwards; opacity: 0; }
+.stagger-2 { animation: fadeUp 0.5s ease-out 200ms forwards; opacity: 0; }
+.stagger-3 { animation: fadeUp 0.5s ease-out 300ms forwards; opacity: 0; }
+.stagger-4 { animation: fadeUp 0.5s ease-out 400ms forwards; opacity: 0; }
+.stagger-5 { animation: fadeUp 0.5s ease-out 500ms forwards; opacity: 0; }

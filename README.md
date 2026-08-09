@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# ☕ Study Space
 
-## Getting Started
+**Study Space** is an immersive, retro pixel-art inspired web application designed to help users focus, study, and relax. Built with Next.js, it provides ambient environments and lofi music in a nostalgic, operating-system-like interface.
 
-First, run the development server:
+![Study Space Logo](/public/logo.jpg)
+
+## 🌟 Giai Đoạn 1 (Phase 1) - Hoàn Thành
+
+Dự án đã hoàn tất **Giai đoạn 1 (Phase 1)** với các tính năng cốt lõi sau:
+
+### 1. Kiến trúc & Giao diện (UI/UX)
+- **Retro OS Aesthetic**: Giao diện mang đậm phong cách hệ điều hành hoài cổ (window borders, pixel fonts, CRT scanlines).
+- **Landing Page Simulator**: Thiết kế landing page với cửa sổ ảo `Study_Space.exe` chứa ảnh pixel góc làm việc tĩnh lặng.
+- **Thanh công cụ (Toolbar)**: Thanh taskbar chức năng nổi ở góc màn hình, cho phép điều hướng và chuyển đổi bối cảnh nhanh chóng.
+
+### 2. Hệ thống Background Động (Dynamic Ambient Backgrounds)
+- Tích hợp 10+ không gian Pixel Art (Quán Cafe, Rừng tĩnh lặng, Đại dương, Không gian, Trạm vũ trụ, Tuyết rơi...).
+- **Seamless Video Looping**: Ứng dụng kỹ thuật `Crossfade Overlay` (mờ chồng) với độ trễ 1.0s và cắt mượt khung hình cuối. Đảm bảo vòng lặp video chạy vô hạn mượt mà, không bị giật, không nháy đen (Zero dark-flash).
+- Chuyển đổi bối cảnh (Background Switcher) sử dụng hiệu ứng fade-in/fade-out êm ái giữa các môi trường.
+
+### 3. Hệ thống Âm thanh (Audio System)
+- Tích hợp ứng dụng thu nhỏ `lofi_player.exe`.
+- Phát nhạc Lofi thư giãn liên tục (Looping Lofi Chill Track).
+- Hiệu ứng animation thanh âm lượng (Visualizer bars) phản hồi khi nhạc đang phát.
+
+## 🚀 Công nghệ sử dụng
+
+- **Framework:** [Next.js](https://nextjs.org/) (App Router)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
+- **Assets:** Ảnh và video AI-generated Pixel Art chất lượng cao.
+- **Font:** Font chữ Pixel đặc tả (`font-pixel`).
+
+## 🛠 Cài đặt & Chạy cục bộ
 
 ```bash
+# Cài đặt thư viện
+npm install
+
+# Chạy development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Mở [http://localhost:3000](http://localhost:3000) trên trình duyệt để trải nghiệm không gian học tập.

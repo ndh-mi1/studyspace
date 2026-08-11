@@ -190,8 +190,8 @@ export default function ProfilePage() {
       {/* HEADER */}
       <div className="max-w-4xl mx-auto flex items-center justify-between mb-12 relative z-10">
         <h1 className="text-3xl text-mint tracking-widest drop-shadow-[0_0_10px_rgba(46,213,115,0.5)]">HỒ SƠ CỦA TÔI</h1>
-        <Link href="/space" className="pixel-btn-dark px-4 py-2 hover:text-mint flex items-center gap-2">
-          <span>&larr;</span> QUAY LẠI SPACE
+        <Link href="/" className="pixel-btn-dark px-4 py-2 hover:text-mint flex items-center gap-2">
+          <span>&larr;</span> QUAY LẠI TRANG CHỦ
         </Link>
       </div>
 

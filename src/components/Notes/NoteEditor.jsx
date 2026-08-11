@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useStore } from '../../store/useStore'
+import { createClient } from '../../lib/supabase/client'
 
 // Minimal markdown renderer — không cần thư viện ngoài
 function renderMarkdown(text) {
@@ -20,6 +21,8 @@ function renderMarkdown(text) {
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/__(.+?)__/g, '<strong>$1</strong>')
     .replace(/_(.+?)_/g, '<em>$1</em>')
+    // Images (must be before links if you add links later)
+    .replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1" class="max-w-full h-auto rounded-sm border-2 border-outline/30 my-2" />')
     // Inline code
     .replace(/`(.+?)`/g, '<code class="bg-outline/20 px-1 rounded-sm text-[11px] font-mono">$1</code>')
     // Strikethrough
@@ -37,12 +40,14 @@ function renderMarkdown(text) {
 }
 
 export default function NoteEditor() {
+  const supabase = createClient()
   const noteContent = useStore(state => state.noteContent)
   const setNoteContent = useStore(state => state.setNoteContent)
 
   const [content, setContent] = useState(noteContent)
   const [saveStatus, setSaveStatus] = useState('')
   const [isPreview, setIsPreview] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
 
   // Sync on mount if store changes externally
   useEffect(() => {
@@ -84,6 +89,43 @@ export default function NoteEditor() {
     }, 0)
   }
 
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    if (file.size > 15 * 1024 * 1024) {
+      alert("File quá lớn! Hỗ trợ dưới 15MB.")
+      return
+    }
+    setIsUploading(true)
+    setSaveStatus('Tải ảnh...')
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+      alert("Vui lòng đăng nhập để tải ảnh.")
+      setIsUploading(false)
+      setSaveStatus('')
+      return
+    }
+    const fileExt = file.name.split('.').pop()
+    const fileName = `${Date.now()}.${fileExt}`
+    const filePath = `${user.id}/notes/${fileName}`
+    const { error: uploadError } = await supabase.storage
+      .from('backgrounds')
+      .upload(filePath, file)
+    if (uploadError) {
+      alert("Lỗi tải ảnh: " + uploadError.message)
+      setIsUploading(false)
+      setSaveStatus('')
+      return
+    }
+    const { data: { publicUrl } } = supabase.storage
+      .from('backgrounds')
+      .getPublicUrl(filePath)
+    
+    insertMarkdown(`\n![Ảnh](${publicUrl})\n`)
+    setIsUploading(false)
+    setSaveStatus('Đã thêm ảnh')
+  }
+
   return (
     <div className="flex flex-col h-full w-full">
       {/* Toolbar */}
@@ -112,6 +154,20 @@ export default function NoteEditor() {
                 className="w-6 h-6 flex items-center justify-center text-outline/60 hover:text-outline hover:bg-outline/10 text-xs border border-transparent hover:border-outline/20 rounded-sm transition-colors"
                 title="List"
               >≡</button>
+              
+              <label 
+                className={`w-6 h-6 flex items-center justify-center text-outline/60 hover:text-outline hover:bg-outline/10 text-xs border border-transparent hover:border-outline/20 rounded-sm transition-colors cursor-pointer ${isUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                title="Thêm Ảnh"
+              >
+                IMG
+                <input 
+                  type="file" 
+                  accept="image/jpeg,image/png,image/gif" 
+                  className="hidden" 
+                  onChange={handleImageUpload} 
+                  disabled={isUploading}
+                />
+              </label>
             </>
           )}
         </div>

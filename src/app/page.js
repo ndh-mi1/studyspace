@@ -79,7 +79,7 @@ export default function Home() {
           <h1 className="font-pixel text-5xl md:text-6xl lg:text-7xl leading-tight flex flex-col gap-3">
             <span className="text-ivory">Tập trung.</span>
             <span className="text-mint">Sáng tạo.</span>
-            <span className="text-cream opacity-80">Hoài cổ.</span>
+            <span className="text-cream opacity-80">Phát triển.</span>
           </h1>
           
           <p className="font-pixel text-lg md:text-xl text-ivory/60 max-w-lg mt-2 leading-relaxed">

@@ -91,6 +91,27 @@ export const backgrounds = [
     thumbnail: '/backgrounds/field.mp4',
   },
   {
+    id: 'cat',
+    name: 'Mèo lười biếng',
+    type: 'video',
+    url: '/backgrounds/cat.mp4',
+    thumbnail: '/backgrounds/cat.mp4',
+  },
+  {
+    id: 'tokyo',
+    name: 'Thành phố Tokyo',
+    type: 'video',
+    url: '/backgrounds/tokyo.mp4',
+    thumbnail: '/backgrounds/tokyo.mp4',
+  },
+  {
+    id: 'nightocean',
+    name: 'Biển đêm trăng',
+    type: 'video',
+    url: '/backgrounds/nightocean.mp4',
+    thumbnail: '/backgrounds/nightocean.mp4',
+  },
+  {
     id: 'minimal-dark',
     name: 'Tối giản (Đen tuyền)',
     type: 'solid',

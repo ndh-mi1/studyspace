@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import PixelSnow from '../components/PixelSnow/PixelSnow';
 import { createClient } from '../lib/supabase/client';
+import AvatarPicker from '../components/UI/AvatarPicker';
 
 export default function Home() {
   const [session, setSession] = useState(null);
@@ -28,6 +29,9 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-charcoal text-ivory font-pixel relative flex flex-col selection:bg-mint selection:text-charcoal overflow-x-hidden">
+      
+      {/* Global Avatar Picker check */}
+      <AvatarPicker />
       
       {/* SNOW BACKGROUND */}
       <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">

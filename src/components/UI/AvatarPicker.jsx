@@ -24,8 +24,11 @@ export default function AvatarPicker({ forceOpen = false, onClose = null }) {
     if (forceOpen) return;
     async function checkAvatar() {
       const { data: { user } } = await supabase.auth.getUser()
-      if (user && !user.user_metadata?.avatar_url) {
-        setIsOpen(true)
+      if (user) {
+        const avatarUrl = user.user_metadata?.avatar_url
+        if (!avatarUrl || !avatarUrl.startsWith('/avatars/')) {
+          setIsOpen(true)
+        }
       }
       setLoading(false)
     }

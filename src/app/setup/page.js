@@ -173,7 +173,7 @@ export default function SetupWizard() {
                           <div className="flex justify-between items-start mb-3">
                             <div className="flex items-center gap-3">
                               <span className="text-3xl filter grayscale group-hover:grayscale-0 transition-all">
-                                {method.id === 'pomodoro' ? '🍅' : method.id === '52-17' ? '⚡' : '🌊'}
+                                {method.icon || '⏱️'}
                               </span>
                               <h3 className="font-pixel text-lg text-outline">{method.name}</h3>
                             </div>

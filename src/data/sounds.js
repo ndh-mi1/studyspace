@@ -6,4 +6,10 @@ export const sounds = [
     icon: '🎧',
     url: '/sounds/lofi.mp3',
   },
+  {
+    id: 'jazz',
+    name: 'Jazz Cafe',
+    icon: '🎷',
+    url: '/sounds/jazz.mp3',
+  },
 ];

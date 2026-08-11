@@ -51,9 +51,12 @@ function LoginForm() {
       setError('MẬT KHẨU XÁC NHẬN KHÔNG KHỚP')
       return
     }
-    if ((isSignUp || isUpdatePassword) && password.length < 6) {
-      setError('MẬT KHẨU CẦN TỐI THIỂU 6 KÝ TỰ')
-      return
+    if (isSignUp || isUpdatePassword) {
+      const strongRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+      if (!strongRegex.test(password)) {
+        setError('MẬT KHẨU CẦN TỐI THIỂU 8 KÝ TỰ, GỒM CHỮ HOA, CHỮ THƯỜNG, SỐ VÀ KÝ TỰ ĐẶC BIỆT');
+        return;
+      }
     }
 
     setLoading(true)

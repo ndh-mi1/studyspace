@@ -24,7 +24,8 @@ function LoginForm() {
   const [bootLine, setBootLine] = useState(0)
 
   const router = useRouter()
-  const nextUrl = searchParams.get('next') || '/'
+  // Force redirect to landing page after login to follow the flow: login -> landing -> setup -> space
+  const nextUrl = '/'
   const supabase = createClient()
 
   const isSignUp = mode === 'signup'

@@ -44,13 +44,13 @@ export async function updateSession(request) {
     return NextResponse.redirect(url)
   }
 
-  // If user is logged in, and tries to go to login page, redirect to space
+  // If user is logged in, and tries to go to login page, redirect to landing page
   if (
     user &&
     request.nextUrl.pathname.startsWith('/login')
   ) {
     const url = request.nextUrl.clone()
-    url.pathname = '/space'
+    url.pathname = '/'
     return NextResponse.redirect(url)
   }
 

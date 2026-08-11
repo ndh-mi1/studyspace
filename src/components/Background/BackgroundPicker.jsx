@@ -1,8 +1,12 @@
 'use client'
 
-import { backgrounds } from '../../data/backgrounds'
+import { backgrounds as defaultBackgrounds } from '../../data/backgrounds'
+import { useStore } from '../../store/useStore'
 
 export default function BackgroundPicker({ activeBackgroundId, onChange }) {
+  const customBackgrounds = useStore(state => state.customBackgrounds) || []
+  const backgrounds = [...defaultBackgrounds, ...customBackgrounds]
+
   return (
     <div className="flex overflow-x-auto gap-3 p-3 scrollbar-thin scrollbar-thumb-outline scrollbar-track-cream">
       {backgrounds.map((bg) => {

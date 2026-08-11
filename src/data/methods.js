@@ -1,31 +1,71 @@
+// Phương pháp học tập có sẵn trong hệ thống
+// Custom methods được lưu riêng trong Zustand store (không nằm trong file này)
+
 export const methods = [
   {
     id: 'pomodoro',
     name: 'Pomodoro Cơ Bản',
-    description: '25 phút làm, 5 phút nghỉ',
+    description: '25 phút làm, 5 phút nghỉ — phù hợp mọi tác vụ',
     workMinutes: 25,
     breakMinutes: 5,
     longBreakMinutes: 15,
     rounds: 4,
-    type: 'timer'
+    type: 'timer',
+    icon: '🍅',
   },
   {
     id: '52-17',
     name: 'Quy tắc 52/17',
-    description: 'Nghiên cứu năng suất',
+    description: '52 phút tập trung sâu, 17 phút phục hồi năng lượng',
     workMinutes: 52,
     breakMinutes: 17,
     longBreakMinutes: 30,
     rounds: 4,
-    type: 'timer'
+    type: 'timer',
+    icon: '⚡',
   },
   {
     id: 'deep-work',
     name: 'Deep Work (Flow)',
-    description: 'Đếm thời gian không giới hạn',
+    description: 'Đếm thời gian không giới hạn — tập trung đến khi xong',
     workMinutes: 0,
     breakMinutes: 0,
+    longBreakMinutes: 0,
     rounds: 1,
-    type: 'stopwatch' // Đếm lên thay vì đếm ngược
-  }
+    type: 'stopwatch',
+    icon: '🌊',
+  },
+  {
+    id: 'animedoro',
+    name: 'Animedoro',
+    description: '40 phút học, 20 phút giải trí (đủ thời lượng 1 tập phim)',
+    workMinutes: 40,
+    breakMinutes: 20,
+    longBreakMinutes: 20,
+    rounds: 4,
+    type: 'timer',
+    icon: '🎬',
+  },
+  {
+    id: 'ultradian',
+    name: 'Chu kỳ 90/30',
+    description: '90 phút tập trung cao độ, 30 phút phục hồi (theo nhịp sinh học)',
+    workMinutes: 90,
+    breakMinutes: 30,
+    longBreakMinutes: 30,
+    rounds: 2,
+    type: 'timer',
+    icon: '🧠',
+  },
+  {
+    id: '50-10',
+    name: 'Quy tắc 50/10',
+    description: '50 phút tập trung, 10 phút vươn vai thư giãn',
+    workMinutes: 50,
+    breakMinutes: 10,
+    longBreakMinutes: 20,
+    rounds: 4,
+    type: 'timer',
+    icon: '🎯',
+  },
 ];

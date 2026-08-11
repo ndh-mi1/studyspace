@@ -1,0 +1,328 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { createClient } from '../../lib/supabase/client'
+import { useStore } from '../../store/useStore'
+import Link from 'next/link'
+import Image from 'next/image'
+import PixelSnow from '../../components/PixelSnow/PixelSnow'
+import { useRouter } from 'next/navigation'
+import AvatarPicker from '../../components/UI/AvatarPicker'
+
+export default function ProfilePage() {
+  const supabase = createClient()
+  const router = useRouter()
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false)
+  const [isEditingUsername, setIsEditingUsername] = useState(false)
+  const [newUsername, setNewUsername] = useState('')
+  const [focusLogs, setFocusLogs] = useState([])
+  const [totalFocus, setTotalFocus] = useState(0)
+  const [uploading, setUploading] = useState(false)
+  const [toast, setToast] = useState(null)
+  
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type })
+    setTimeout(() => setToast(null), 3000)
+  }
+  
+  const customBackgrounds = useStore(state => state.customBackgrounds)
+  const addCustomBackground = useStore(state => state.addCustomBackground)
+  const deleteCustomBackground = useStore(state => state.deleteCustomBackground)
+
+  useEffect(() => {
+    async function loadProfile() {
+      const { data: { user } } = await supabase.auth.getUser()
+      setUser(user)
+      if (user) {
+        // Lấy lịch sử focus log trong 7 ngày gần nhất
+        const sevenDaysAgo = new Date()
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+        
+        const { data: logs } = await supabase
+          .from('focus_logs')
+          .select('duration_minutes, completed_at')
+          .eq('user_id', user.id)
+          .gte('completed_at', sevenDaysAgo.toISOString())
+          .order('completed_at', { ascending: true })
+          
+        if (logs) setFocusLogs(logs)
+
+        // Lấy tổng thời gian tích lũy từ bảng profiles (tính từ trigger)
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('total_focus_minutes')
+          .eq('id', user.id)
+          .single()
+        
+        if (profile) setTotalFocus(profile.total_focus_minutes || 0)
+      }
+      setLoading(false)
+    }
+    loadProfile()
+  }, [])
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0]
+    if (!file || !user) return
+
+    // Giới hạn 15MB
+    if (file.size > 15 * 1024 * 1024) {
+      showToast('FILE QU\u00c1 L\u1edaN! CH\u1eccN FILE D\u01af\u1edaI 15MB.', 'error')
+      return
+    }
+
+    if (customBackgrounds.length >= 3) {
+      showToast('T\u1ed0I \u0110A 3 BACKGROUND! H\u00c3Y X\u00d3A B\u1edaT C\u00c1I C\u0168.', 'error')
+      return
+    }
+
+    setUploading(true)
+    const fileExt = file.name.split('.').pop()
+    const fileName = `${Date.now()}.${fileExt}`
+    const filePath = `${user.id}/${fileName}`
+
+    const { error: uploadError } = await supabase.storage
+      .from('backgrounds')
+      .upload(filePath, file)
+
+    if (uploadError) {
+      showToast('L\u1ed6I UPLOAD: ' + uploadError.message, 'error')
+      setUploading(false)
+      return
+    }
+
+    // Lấy Public URL
+    const { data: { publicUrl } } = supabase.storage
+      .from('backgrounds')
+      .getPublicUrl(filePath)
+
+    const isVideo = file.type.startsWith('video/')
+    
+    addCustomBackground({
+      id: `custom-${Date.now()}`,
+      name: file.name,
+      type: isVideo ? 'video' : 'image', // 'solid' actually acts as an image/color if URL is provided in BackgroundLayer
+      url: publicUrl,
+      thumbnail: publicUrl,
+      filePath: filePath // Để sau này dễ xóa
+    })
+
+    setUploading(false)
+    showToast('UPLOAD TH\u00c0NH C\u00d4NG!')
+  }
+
+  const handleDeleteBackground = async (bg) => {
+    if (bg.filePath) {
+      await supabase.storage.from('backgrounds').remove([bg.filePath])
+    }
+    deleteCustomBackground(bg.id)
+  }
+
+  const handleUpdateUsername = async () => {
+    if (!newUsername.trim()) return
+    setUploading(true)
+    const { error } = await supabase.auth.updateUser({
+      data: { username: newUsername.trim() }
+    })
+    setUploading(false)
+    if (error) {
+      showToast('LỖI KHI CẬP NHẬT TÊN', 'error')
+    } else {
+      showToast('ĐÃ CẬP NHẬT TÊN HIỂN THỊ!')
+      setIsEditingUsername(false)
+      setUser(prev => ({ 
+        ...prev, 
+        user_metadata: { ...prev.user_metadata, username: newUsername.trim() } 
+      }))
+    }
+  }
+
+  // Tổng thời gian không cần tự cộng dồn nữa vì đã lấy từ DB
+  const avatarUrl = user?.user_metadata?.avatar_url || '/avatars/hust_boy.png'
+
+  if (loading) {
+    return <div className="min-h-screen bg-gray-900 flex justify-center items-center font-pixel text-mint">ĐANG TẢI...</div>
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-900 flex flex-col justify-center items-center font-pixel text-white relative">
+        <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
+          <PixelSnow 
+            color="#ffffff"
+            flakeSize={0.006}
+            minFlakeSize={1.0}
+            pixelResolution={250}
+            speed={0.5}
+            density={0.15}
+            direction={135}
+            brightness={1}
+            variant="square"
+          />
+        </div>
+        <div className="z-10 text-center">
+          <p className="mb-4">BẠN CHƯA ĐĂNG NHẬP.</p>
+          <Link href="/login" className="pixel-btn pixel-btn-mint">ĐĂNG NHẬP NGAY</Link>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-900 p-8 font-pixel text-white selection:bg-mint selection:text-black animate-fade-in relative overflow-y-auto pb-24">
+      {/* SNOW BACKGROUND */}
+      <div className="fixed inset-0 z-0 opacity-40 pointer-events-none">
+        <PixelSnow 
+          color="#ffffff"
+          flakeSize={0.006}
+          minFlakeSize={1.0}
+          pixelResolution={250}
+          speed={0.5}
+          density={0.15}
+          direction={135}
+          brightness={1}
+          variant="square"
+        />
+      </div>
+
+      {/* HEADER */}
+      <div className="max-w-4xl mx-auto flex items-center justify-between mb-12 relative z-10">
+        <h1 className="text-3xl text-mint tracking-widest drop-shadow-[0_0_10px_rgba(46,213,115,0.5)]">HỒ SƠ CỦA TÔI</h1>
+        <Link href="/space" className="pixel-btn-dark px-4 py-2 hover:text-mint flex items-center gap-2">
+          <span>&larr;</span> QUAY LẠI SPACE
+        </Link>
+      </div>
+
+      <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
+        
+        {/* CARD PROFILE */}
+        <div className="pixel-panel p-6 flex flex-col items-center bg-black/40 backdrop-blur-md">
+          <div className="w-32 h-32 pixelated border-4 border-mint/50 relative mb-4">
+            <Image src={avatarUrl} alt="Avatar" fill className="object-cover" />
+          </div>
+          <button 
+            onClick={() => setShowAvatarPicker(true)}
+            className="pixel-btn-dark px-4 py-1 text-[10px] text-mint hover:text-white mb-4 transition-colors"
+          >
+            ĐỔI AVATAR
+          </button>
+          {isEditingUsername ? (
+            <div className="flex flex-col gap-2 mb-6 w-full items-center animate-fade-down">
+              <input 
+                type="text" 
+                value={newUsername} 
+                onChange={(e) => setNewUsername(e.target.value)}
+                className="pixel-input text-sm text-center !font-pixel w-full max-w-[180px]"
+                placeholder="Tên hiển thị..."
+                maxLength={20}
+              />
+              <div className="flex gap-2 mt-1">
+                <button onClick={handleUpdateUsername} disabled={uploading} className="pixel-btn-dark px-3 py-1 text-[10px] text-mint">LƯU</button>
+                <button onClick={() => setIsEditingUsername(false)} disabled={uploading} className="pixel-btn-dark px-3 py-1 text-[10px] text-red-400">HUỶ</button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center mb-6">
+              <h2 className="text-xl text-mint mb-1 flex items-center gap-2 group cursor-pointer transition-colors" onClick={() => {
+                setNewUsername(user.user_metadata?.username || user.email?.split('@')[0])
+                setIsEditingUsername(true)
+              }}>
+                {user.user_metadata?.username || user.email?.split('@')[0]}
+                <span className="opacity-0 group-hover:opacity-100 text-[10px] text-gray-400">✎</span>
+              </h2>
+              <p className="text-[10px] text-gray-400">{user.email}</p>
+            </div>
+          )}
+          
+          <div className="w-full border-t border-outline/50 pt-4">
+            <p className="text-xs text-gray-400 mb-1">TỔNG TẬP TRUNG (TOÀN THỜI GIAN)</p>
+            <p className="text-2xl text-mint">{totalFocus} PHÚT</p>
+          </div>
+        </div>
+
+        {/* CỘT BÊN PHẢI (2 spans) */}
+        <div className="md:col-span-2 space-y-8">
+          
+          {/* BACKGROUND UPLOADER */}
+          <div className="pixel-panel p-6 bg-black/40 backdrop-blur-md">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-lg text-mint tracking-wider">HÌNH NỀN CỦA TÔI ({customBackgrounds.length}/3)</h3>
+              <label className={`pixel-btn pixel-btn-mint px-4 py-2 text-[10px] cursor-pointer ${uploading || customBackgrounds.length >= 3 ? 'opacity-50 pointer-events-none' : ''}`}>
+                {uploading ? 'ĐANG TẢI LÊN...' : '+ TẢI LÊN'}
+                <input 
+                  type="file" 
+                  accept="image/jpeg,image/png,image/gif,video/mp4" 
+                  className="hidden" 
+                  onChange={handleFileUpload}
+                  disabled={uploading || customBackgrounds.length >= 3}
+                />
+              </label>
+            </div>
+            <p className="text-[10px] text-gray-400 mb-4">* Tối đa 3 file. Hỗ trợ JPG/PNG/GIF/MP4 dưới 15MB.</p>
+            
+            {customBackgrounds.length === 0 ? (
+              <div className="border border-dashed border-outline/50 p-8 text-center text-gray-500 text-xs">
+                CHƯA CÓ HÌNH NỀN NÀO ĐƯỢC TẢI LÊN
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {customBackgrounds.map(bg => (
+                  <div key={bg.id} className="relative group border border-outline p-1 bg-black/60">
+                    {bg.type === 'video' ? (
+                      <video src={bg.url} className="w-full h-24 object-cover" muted />
+                    ) : (
+                      <img src={bg.url} alt={bg.name} className="w-full h-24 object-cover" />
+                    )}
+                    <button 
+                      onClick={() => handleDeleteBackground(bg)}
+                      className="absolute top-2 right-2 bg-red-500/80 text-white w-6 h-6 flex justify-center items-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                    >
+                      ×
+                    </button>
+                    <p className="text-[8px] truncate mt-1 text-center text-gray-400">{bg.name}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* LỊCH SỬ TẬP TRUNG */}
+          <div className="pixel-panel p-6 bg-black/40 backdrop-blur-md">
+            <h3 className="text-lg text-mint tracking-wider mb-4">LỊCH SỬ 7 NGÀY GẦN NHẤT</h3>
+            
+            {focusLogs.length === 0 ? (
+              <div className="text-center text-gray-500 text-xs py-8 border border-dashed border-outline/50">
+                CHƯA CÓ DỮ LIỆU. HÃY BẮT ĐẦU POMODORO!
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                {focusLogs.map((log, i) => (
+                  <div key={i} className="flex justify-between items-center border-b border-outline/30 pb-2">
+                    <span className="text-xs text-gray-300">
+                      {new Date(log.completed_at).toLocaleDateString('vi-VN')} - {new Date(log.completed_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                    <span className="text-xs text-mint">+{log.duration_minutes} phút</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* TOAST NOTIFICATION */}
+      {toast && (
+        <div className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-50 pixel-panel-dark px-6 py-3 border-2 ${toast.type === 'error' ? 'border-red-500 text-red-400' : 'border-mint text-mint'} animate-fade-up text-xs tracking-wider`}>
+          {toast.message}
+        </div>
+      )}
+
+      {/* AVATAR PICKER */}
+      {showAvatarPicker && (
+        <AvatarPicker forceOpen={true} onClose={() => setShowAvatarPicker(false)} />
+      )}
+    </div>
+  )
+}

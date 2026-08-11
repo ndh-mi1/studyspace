@@ -70,6 +70,27 @@ export const backgrounds = [
     thumbnail: '/backgrounds/snow_cabin.mp4',
   },
   {
+    id: 'room',
+    name: 'Góc phòng chill',
+    type: 'video',
+    url: '/backgrounds/room.mp4',
+    thumbnail: '/backgrounds/room.mp4',
+  },
+  {
+    id: 'train',
+    name: 'Toa tàu hoàng hôn',
+    type: 'video',
+    url: '/backgrounds/train.mp4',
+    thumbnail: '/backgrounds/train.mp4',
+  },
+  {
+    id: 'field',
+    name: 'Cánh đồng lúa',
+    type: 'video',
+    url: '/backgrounds/field.mp4',
+    thumbnail: '/backgrounds/field.mp4',
+  },
+  {
     id: 'minimal-dark',
     name: 'Tối giản (Đen tuyền)',
     type: 'solid',

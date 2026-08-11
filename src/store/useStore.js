@@ -4,20 +4,48 @@ import { backgrounds } from '../data/backgrounds';
 import { methods } from '../data/methods';
 import { sounds } from '../data/sounds';
 
+// Trả về ngày hiện tại dạng string "2024-01-15" để làm key
+const todayKey = () => new Date().toISOString().slice(0, 10);
+
 export const useStore = create(
   persist(
     (set, get) => ({
-      // Note State
+      // ── Note State ─────────────────────────────────────────────────────
       noteContent: '',
-      setNoteContent: (content) => set({ noteContent: content }),
+      noteUpdatedAt: Date.now(),
+      setNoteContent: (content) => set({ noteContent: content, noteUpdatedAt: Date.now() }),
 
-      // Background State
+      // Checklist items: [{ id, text, done }]
+      checklistItems: [],
+      addChecklistItem: (text) => set((state) => ({
+        checklistItems: [
+          ...state.checklistItems,
+          { id: Date.now().toString(), text, done: false, updated_at: Date.now() }
+        ]
+      })),
+      toggleChecklistItem: (id) => set((state) => ({
+        checklistItems: state.checklistItems.map(item =>
+          item.id === id ? { ...item, done: !item.done, updated_at: Date.now() } : item
+        )
+      })),
+      deleteChecklistItem: (id) => set((state) => ({
+        checklistItems: state.checklistItems.filter(item => item.id !== id)
+      })),
+      updateChecklistItem: (id, text) => set((state) => ({
+        checklistItems: state.checklistItems.map(item =>
+          item.id === id ? { ...item, text, updated_at: Date.now() } : item
+        )
+      })),
+      reorderChecklistItems: (items) => set({ checklistItems: items }),
+      clearChecklist: () => set({ checklistItems: [] }),
+
+      // ── Background State ────────────────────────────────────────────────
       activeBackgroundId: backgrounds[0].id,
       setActiveBackgroundId: (id) => set({ activeBackgroundId: id }),
       bgVolume: 100,
       setBgVolume: (vol) => set({ bgVolume: vol }),
 
-      // Music State
+      // ── Music State (nhạc nền) ──────────────────────────────────────────
       musicVolume: 50,
       setMusicVolume: (vol) => set({ musicVolume: vol }),
       activeMusicId: sounds[0].id,
@@ -25,47 +53,71 @@ export const useStore = create(
       isMusicPlaying: false,
       setIsMusicPlaying: (isPlaying) => set({ isMusicPlaying: isPlaying }),
 
-      // Method State
+      // ── Method State ────────────────────────────────────────────────────
       activeMethodId: methods[0].id,
       setActiveMethodId: (id) => set({ activeMethodId: id }),
       isTimerVisible: true,
       setIsTimerVisible: (visible) => set({ isTimerVisible: visible }),
 
-      // Total Focus Time (for stats later)
-      totalFocusTime: 0,
-      addFocusTime: (seconds) => set((state) => ({ totalFocusTime: state.totalFocusTime + seconds })),
-
-      // Audio Mixer State
-      audioMasterVolume: 1.0,
-      setAudioMasterVolume: (volume) => set({ audioMasterVolume: volume }),
-      
-      audioVolumes: {}, // { [soundId]: volume }
-      audioPlaying: {}, // { [soundId]: boolean }
-      
-      setAudioVolume: (id, volume) => set((state) => ({
-        audioVolumes: { ...state.audioVolumes, [id]: volume }
+      // Custom methods tạo bởi user: [{ id, name, workMinutes, breakMinutes, longBreakMinutes, rounds, type, icon }]
+      customMethods: [],
+      addCustomMethod: (method) => set((state) => ({
+        customMethods: [
+          ...state.customMethods,
+          { ...method, id: crypto.randomUUID(), type: 'timer', icon: '⚙️' }
+        ]
       })),
-      
-      toggleAudio: (id) => set((state) => {
-        const isPlaying = !state.audioPlaying[id];
-        // Ensure volume has a default if not set
-        const currentVolume = state.audioVolumes[id];
-        const newVolumes = { ...state.audioVolumes };
-        if (currentVolume === undefined) {
-          const soundDef = sounds.find(s => s.id === id);
-          if (soundDef) {
-            newVolumes[id] = soundDef.volume;
+      deleteCustomMethod: (id) => set((state) => ({
+        customMethods: state.customMethods.filter(m => m.id !== id),
+        activeMethodId: state.activeMethodId === id ? methods[0].id : state.activeMethodId,
+      })),
+
+      // ── Custom Backgrounds ──────────────────────────────────────────────
+      customBackgrounds: [],
+      addCustomBackground: (bg) => set((state) => ({
+        customBackgrounds: [
+          ...state.customBackgrounds,
+          bg
+        ]
+      })),
+      deleteCustomBackground: (id) => set((state) => ({
+        customBackgrounds: state.customBackgrounds.filter(b => b.id !== id),
+        activeBackgroundId: state.activeBackgroundId === id ? backgrounds[0].id : state.activeBackgroundId,
+      })),
+
+      // ── Focus Time Tracking (theo ngày) ────────────────────────────────
+      dailyFocusTime: {},
+      addFocusTime: (seconds) => {
+        const key = todayKey();
+        set((state) => ({
+          dailyFocusTime: {
+            ...state.dailyFocusTime,
+            [key]: (state.dailyFocusTime[key] || 0) + seconds,
           }
-        }
-        
-        return {
-          audioPlaying: { ...state.audioPlaying, [id]: isPlaying },
-          audioVolumes: newVolumes
-        };
-      })
+        }));
+      },
+      getTodayFocusTime: () => {
+        const key = todayKey();
+        return get().dailyFocusTime[key] || 0;
+      },
     }),
     {
-      name: 'studyspace-storage', // key in localStorage
+      name: 'studyspace-storage',
+      partialize: (state) => ({
+        noteContent: state.noteContent,
+        noteUpdatedAt: state.noteUpdatedAt,
+        checklistItems: state.checklistItems,
+        activeBackgroundId: state.activeBackgroundId,
+        bgVolume: state.bgVolume,
+        musicVolume: state.musicVolume,
+        activeMusicId: state.activeMusicId,
+        // isMusicPlaying KHÔNG persist — trình duyệt block autoplay khi reload
+        activeMethodId: state.activeMethodId,
+        isTimerVisible: state.isTimerVisible,
+        customMethods: state.customMethods,
+        customBackgrounds: state.customBackgrounds,
+        dailyFocusTime: state.dailyFocusTime,
+      }),
     }
   )
 );

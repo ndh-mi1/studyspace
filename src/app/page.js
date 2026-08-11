@@ -1,8 +1,31 @@
 'use client';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import PixelSnow from '../components/PixelSnow/PixelSnow';
+import { createClient } from '../lib/supabase/client';
 
 export default function Home() {
+  const [session, setSession] = useState(null);
+  
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    window.location.href = '/login';
+  };
+
   return (
     <main className="min-h-screen bg-charcoal text-ivory font-pixel relative flex flex-col selection:bg-mint selection:text-charcoal overflow-x-hidden">
       
@@ -20,6 +43,29 @@ export default function Home() {
           variant="square"
         />
       </div>
+
+      {/* HEADER */}
+      <header className="absolute top-0 left-0 right-0 p-6 md:p-8 flex justify-end z-20 pointer-events-auto">
+        {session ? (
+          <div className="flex items-center gap-4 animate-fade-down">
+            {session.user?.user_metadata?.avatar_url && (
+              <Link href="/profile" className="hidden sm:block cursor-pointer hover:opacity-80 transition-opacity">
+                <img src={session.user.user_metadata.avatar_url} alt="Avatar" className="w-10 h-10 pixelated object-cover border-2 border-mint rounded-sm" />
+              </Link>
+            )}
+            <Link href="/setup" className="pixel-btn pixel-btn-mint text-xs py-2 px-4 shadow-pixel-lg">
+              VÀO KHÔNG GIAN HỌC →
+            </Link>
+            <button onClick={handleLogout} className="pixel-btn-dark text-xs py-2 px-4 shadow-pixel-lg hover:text-red-400">
+              ĐĂNG XUẤT
+            </button>
+          </div>
+        ) : (
+          <Link href="/login" className="pixel-btn pixel-btn-mint text-xs py-2 px-4 shadow-pixel-lg">
+            ĐĂNG NHẬP →
+          </Link>
+        )}
+      </header>
 
       {/* HERO SECTION */}
       <section className="relative flex flex-col lg:flex-row items-center justify-between min-h-[90vh] pt-24 p-6 md:p-12 lg:p-16 max-w-7xl mx-auto w-full z-10 gap-16">
@@ -120,10 +166,47 @@ export default function Home() {
       {/* FOOTER */}
       <footer className="relative z-10 mt-auto flex flex-col">
         <div className="pixel-divider w-full h-2"></div>
-        <div className="p-8 text-center bg-charcoal">
-          <p className="font-pixel text-ivory/60 text-sm tracking-wider">
-            © 2026 Study Space — Được tạo với <span className="text-red-500 animate-pulse inline-block">♥</span>
-          </p>
+        <div className="bg-charcoal px-8 py-12 md:py-16">
+          <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-12">
+            
+            {/* Left: Thank You & Copyright */}
+            <div className="flex flex-col items-center md:items-start text-center md:text-left gap-4">
+              <h4 className="font-pixel text-mint text-xl tracking-wider">CẢM ƠN BẠN ĐÃ SỬ DỤNG!</h4>
+              <p className="font-pixel text-ivory/80 text-sm leading-relaxed max-w-md">
+                Dự án này được xây dựng với mục tiêu tạo ra một không gian học tập tập trung, không xao nhãng và đậm chất retro. 
+                Hy vọng Study Space sẽ giúp bạn đạt được hiệu suất cao nhất trong công việc và học tập.
+              </p>
+              <p className="font-pixel text-ivory/50 text-xs mt-4">
+                © {new Date().getFullYear()} Nguyễn Đình Huy MI1 HUST. Tất cả các quyền được bảo lưu.
+              </p>
+            </div>
+
+            {/* Right: Donate / QR Code */}
+            <div className="flex flex-col items-center gap-3">
+              <div className="text-ivory/90 font-pixel text-sm uppercase tracking-widest text-center">
+                ỦNG HỘ TÁC GIẢ <span className="text-red-500 animate-pulse">♥</span>
+              </div>
+              <div className="w-32 h-32 bg-ivory p-2 pixel-panel border-4 border-mint relative overflow-hidden flex-shrink-0">
+                <img 
+                  src="/qr-bank.png" 
+                  alt="Donate QR Code" 
+                  className="w-full h-full object-contain relative z-10"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                    e.target.nextElementSibling.style.display = 'flex';
+                  }}
+                />
+                <div className="absolute inset-0 bg-ivory flex flex-col items-center justify-center text-charcoal text-[8px] text-center p-2 hidden font-pixel leading-tight z-0">
+                  <span className="text-2xl mb-1">🏦</span>
+                  [Chèn file qr-bank.png vào thư mục public]
+                </div>
+              </div>
+              <div className="text-mint/80 text-[10px] font-pixel tracking-wider text-center max-w-[12rem]">
+                Quét mã QR bằng ứng dụng Ngân hàng
+              </div>
+            </div>
+
+          </div>
         </div>
       </footer>
 

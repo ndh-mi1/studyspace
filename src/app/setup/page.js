@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { createClient } from '../../lib/supabase/client';
 import { backgrounds } from '../../data/backgrounds';
-import { methods } from '../../data/methods';
+import { methods as defaultMethods } from '../../data/methods';
 import { useStore } from '../../store/useStore';
 import BackgroundLayer from '../../components/Background/BackgroundLayer';
 
@@ -16,30 +17,38 @@ export default function SetupWizard() {
     activeBackgroundId, 
     setActiveBackgroundId, 
     activeMethodId, 
-    setActiveMethodId 
+    setActiveMethodId,
+    customMethods,
   } = useStore();
+
+  const methods = [...defaultMethods, ...(customMethods || [])];
 
   useEffect(() => {
     setMounted(true);
-    // Ensure we have default selections if none are set
     if (!activeBackgroundId && backgrounds.length > 0) {
       setActiveBackgroundId(backgrounds[0].id);
     }
-    if (!activeMethodId && methods.length > 0) {
-      setActiveMethodId(methods[0].id);
+    if (!activeMethodId && defaultMethods.length > 0) {
+      setActiveMethodId(defaultMethods[0].id);
     }
   }, [activeBackgroundId, activeMethodId, setActiveBackgroundId, setActiveMethodId]);
 
   if (!mounted) return null;
 
   const activeBg = backgrounds.find(b => b.id === activeBackgroundId) || backgrounds[0];
-  const activeMethod = methods.find(m => m.id === activeMethodId) || methods[0];
+  const activeMethod = methods.find(m => m.id === activeMethodId) || defaultMethods[0];
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (step < 3) {
       setStep(step + 1);
     } else {
-      router.push('/space'); // "Vào không gian"
+      const supabase = createClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        window.location.href = '/space'; // Đã đăng nhập, vào thẳng không gian
+      } else {
+        window.location.href = '/login?next=/space'; // Chưa đăng nhập, bắt đăng nhập
+      }
     }
   };
 

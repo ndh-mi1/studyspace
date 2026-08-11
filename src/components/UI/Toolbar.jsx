@@ -1,29 +1,26 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import FullscreenToggle from './FullscreenToggle'
 import BackgroundPicker from '../Background/BackgroundPicker'
 import MethodSelector from '../Timer/MethodSelector'
 import { sounds } from '../../data/sounds'
+import { useStore } from '../../store/useStore'
+import { createClient } from '../../lib/supabase/client'
+import { useRouter } from 'next/navigation'
 
-export default function Toolbar({ 
-  activeBackgroundId, 
-  onChangeBackground, 
-  activeMethod, 
-  onChangeMethod, 
-  isNotesOpen, 
+export default function Toolbar({
+  activeBackgroundId,
+  onChangeBackground,
+  activeMethod,
+  onChangeMethod,
+  isNotesOpen,
   onToggleNotes,
   bgVolume,
   onChangeVolume,
-  musicVolume,
-  onChangeMusicVolume,
-  activeMusicId,
-  onChangeMusic,
-  isMusicPlaying,
-  onToggleMusic,
   isTimerVisible,
-  onToggleTimer
+  onToggleTimer,
 }) {
   const [isVisible, setIsVisible] = useState(true)
   const [isLockedHidden, setIsLockedHidden] = useState(false)
@@ -31,11 +28,65 @@ export default function Toolbar({
   const [showMethodSelector, setShowMethodSelector] = useState(false)
   const [showVolume, setShowVolume] = useState(false)
   const [showMusic, setShowMusic] = useState(false)
+
+  // Music state from store
+  const musicVolume = useStore(state => state.musicVolume)
+  const setMusicVolume = useStore(state => state.setMusicVolume)
+  const activeMusicId = useStore(state => state.activeMusicId)
+  const setActiveMusicId = useStore(state => state.setActiveMusicId)
+  const isMusicPlaying = useStore(state => state.isMusicPlaying)
+  const setIsMusicPlaying = useStore(state => state.setIsMusicPlaying)
+
+  // Audio element
+  const audioRef = useRef(null)
+  const activeMusicTrack = sounds.find(s => s.id === activeMusicId) || sounds[0]
+  const supabase = createClient()
+  const router = useRouter()
   
+  const [avatarUrl, setAvatarUrl] = useState(null)
+  const [username, setUsername] = useState('')
+
+  useEffect(() => {
+    async function getUserData() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user?.user_metadata?.avatar_url) {
+        setAvatarUrl(user.user_metadata.avatar_url)
+      }
+      if (user?.user_metadata?.username) {
+        setUsername(user.user_metadata.username)
+      } else if (user?.email) {
+        setUsername(user.email.split('@')[0])
+      }
+    }
+    getUserData()
+  }, [])
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
+    window.location.href = '/login'
+  }
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = Math.max(0, Math.min(100, musicVolume)) / 100
+    }
+  }, [musicVolume])
+
+  useEffect(() => {
+    if (audioRef.current) {
+      if (isMusicPlaying) {
+        audioRef.current.play().catch(() => setIsMusicPlaying(false))
+      } else {
+        audioRef.current.pause()
+      }
+    }
+  }, [isMusicPlaying, activeMusicId, setIsMusicPlaying])
+
+  // Auto-hide toolbar
   useEffect(() => {
     let timeoutId
     const handleMouseMove = () => {
-      if (isLockedHidden) return;
+      if (isLockedHidden) return
       setIsVisible(true)
       clearTimeout(timeoutId)
       timeoutId = setTimeout(() => {
@@ -46,17 +97,21 @@ export default function Toolbar({
         setShowMusic(false)
       }, 4000)
     }
-    
+
     const handleKeyDown = (e) => {
-      if (e.key.toLowerCase() === 'h' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+      if (
+        e.key.toLowerCase() === 'h' &&
+        e.target.tagName !== 'INPUT' &&
+        e.target.tagName !== 'TEXTAREA'
+      ) {
         setIsLockedHidden(prev => !prev)
       }
     }
-    
+
     window.addEventListener('mousemove', handleMouseMove)
     window.addEventListener('keydown', handleKeyDown)
     handleMouseMove()
-    
+
     return () => {
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('keydown', handleKeyDown)
@@ -64,251 +119,314 @@ export default function Toolbar({
     }
   }, [isLockedHidden])
 
+  const closeAllPopups = () => {
+    setShowBgPicker(false)
+    setShowMethodSelector(false)
+    setShowVolume(false)
+    setShowMusic(false)
+  }
+
   return (
     <>
-      <div className={`fixed bottom-0 left-0 right-0 z-30 transition-transform duration-300 ${(isVisible && !isLockedHidden) ? 'translate-y-0' : 'translate-y-full'}`}>
-      <div className="pixel-panel-dark border-t-2 border-outline !border-b-0 !border-l-0 !border-r-0 !shadow-none rounded-none">
-        <div className="flex items-center justify-between px-4 py-2 max-w-5xl mx-auto relative">
-          
-          <div className="flex items-center gap-3">
-            <Link href="/" className="pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center text-ivory no-underline">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-              </svg>
-            </Link>
-            
-            <div className="w-[2px] h-6 bg-outline mx-1" />
-            
-            <div className="relative">
-              <button 
-                onClick={() => {
-                  setShowMethodSelector(!showMethodSelector)
-                  setShowBgPicker(false)
-                }}
-                className="pixel-btn-dark px-3 py-1.5 flex flex-col items-start"
-              >
-                <span className="font-pixel text-sm text-mint">{activeMethod.name}</span>
-                <span className="text-[10px] text-ivory/70">
-                  {activeMethod.type === 'stopwatch' ? 'Flow' : `${activeMethod.workMinutes}/${activeMethod.breakMinutes}`}
-                </span>
-              </button>
-              
-              {showMethodSelector && (
-                <div className="absolute bottom-full left-0 mb-2 w-64 animate-slide-up">
-                  <div className="pixel-window">
-                    <div className="pixel-window-titlebar">
-                      <span>method_selector.exe</span>
-                      <div className="flex gap-1.5">
-                        <div className="pixel-window-dot" onClick={() => setShowMethodSelector(false)} />
-                      </div>
-                    </div>
-                    <div className="pixel-window-body bg-cream p-3">
-                      <MethodSelector activeMethod={activeMethod} onChangeMethod={(id) => {
-                        onChangeMethod(id)
-                        setShowMethodSelector(false)
-                      }} />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+      {/* Hidden audio element for music */}
+      <audio
+        ref={audioRef}
+        src={activeMusicTrack.url}
+        loop
+        preload="auto"
+        onLoadedMetadata={(e) => {
+          if (e.target.duration > 0 && e.target.currentTime === 0) {
+            e.target.currentTime = Math.random() * e.target.duration;
+          }
+        }}
+      />
 
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <button 
-                onClick={() => {
-                  setShowBgPicker(!showBgPicker)
-                  setShowMethodSelector(false)
-                  setShowVolume(false)
-                  setShowMusic(false)
-                }}
-                className="pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center text-ivory"
-                title="Backgrounds"
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-30 transition-transform duration-300 ${
+          isVisible && !isLockedHidden ? 'translate-y-0' : 'translate-y-full'
+        }`}
+      >
+        <div className="pixel-panel-dark border-t-2 border-outline !border-b-0 !border-l-0 !border-r-0 !shadow-none rounded-none">
+          <div className="flex items-center justify-between px-4 py-2 max-w-5xl mx-auto relative">
+
+            {/* LEFT: Home + Method */}
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                className="pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center text-ivory no-underline"
+                title="Trang chủ"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                  <polyline points="21 15 16 10 5 21"></polyline>
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                  <polyline points="9 22 9 12 15 12 15 22"/>
                 </svg>
-              </button>
-              
-              {showBgPicker && (
-                <div className="absolute bottom-full right-0 mb-2 w-80 sm:w-[400px] animate-slide-up">
-                  <div className="pixel-window">
-                    <div className="pixel-window-titlebar">
-                      <span>display_settings.exe</span>
-                      <div className="flex gap-1.5">
-                        <div className="pixel-window-dot" onClick={() => setShowBgPicker(false)} />
-                      </div>
-                    </div>
-                    <div className="pixel-window-body bg-cream p-0">
-                      <BackgroundPicker activeBackgroundId={activeBackgroundId} onChange={(id) => {
-                        onChangeBackground(id)
-                      }} />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+              </Link>
 
-            <button 
-              onClick={onToggleTimer}
-              className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isTimerVisible ? 'text-mint border-mint' : 'text-ivory'}`}
-              title="Ẩn/Hiện Đồng hồ"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-            </button>
+              <div className="flex items-center gap-2">
+                {avatarUrl && (
+                  <Link href="/profile" title="Hồ Sơ Của Tôi" className="flex items-center gap-2 mr-1">
+                    <img src={avatarUrl} alt="Avatar" className="w-10 h-10 pixelated object-cover border-2 border-mint hover:border-mint-dark transition-colors cursor-pointer rounded-sm" />
+                    {username && <span className="text-sm font-bold text-mint tracking-wider hidden sm:inline-block">{username}</span>}
+                  </Link>
+                )}
+                <button
+                  onClick={handleLogout}
+                  className="pixel-btn-dark pixel-btn-sm h-10 w-10 flex items-center justify-center text-red-400 hover:text-red-300 transition-colors"
+                  title="Đăng xuất"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                  </svg>
+                </button>
+              </div>
 
-            <div className="relative">
-              <button 
-                onClick={() => {
-                  setShowVolume(!showVolume)
-                  setShowBgPicker(false)
-                  setShowMethodSelector(false)
-                  setShowMusic(false)
-                }}
-                className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${showVolume ? 'text-mint border-mint' : 'text-ivory'}`}
-                title="Âm lượng nền"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  {bgVolume > 0 && <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>}
-                  {bgVolume > 50 && <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>}
-                  {bgVolume === 0 && <line x1="23" y1="1" x2="1" y2="23"></line>}
-                </svg>
-              </button>
-              
-              {showVolume && (
-                <div className="absolute bottom-full right-0 mb-2 w-48 animate-slide-up">
-                  <div className="pixel-window">
-                    <div className="pixel-window-titlebar">
-                      <span>volume.exe</span>
-                      <div className="flex gap-1.5">
-                        <div className="pixel-window-dot" onClick={() => setShowVolume(false)} />
-                      </div>
-                    </div>
-                    <div className="pixel-window-body bg-cream p-4 flex flex-col gap-2">
-                      <div className="flex justify-between items-center text-xs text-charcoal font-pixel mb-1">
-                        <span>Background</span>
-                        <span>{bgVolume}%</span>
-                      </div>
-                      <input 
-                        type="range" 
-                        min="0" 
-                        max="100" 
-                        value={bgVolume}
-                        onChange={(e) => onChangeVolume(parseInt(e.target.value))}
-                        className="w-full accent-mint"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+              <div className="w-[2px] h-6 bg-outline mx-1" />
 
-            <div className="relative">
-              <button 
-                onClick={() => {
-                  setShowMusic(!showMusic)
-                  setShowBgPicker(false)
-                  setShowMethodSelector(false)
-                  setShowVolume(false)
-                }}
-                className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isMusicPlaying ? 'text-mint border-mint animate-pulse' : 'text-ivory'}`}
-                title="Nhạc Lofi"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 18V5l12-2v13"></path>
-                  <circle cx="6" cy="18" r="3"></circle>
-                  <circle cx="18" cy="16" r="3"></circle>
-                </svg>
-              </button>
-              
-              {showMusic && (
-                <div className="absolute bottom-full right-0 mb-2 w-56 animate-slide-up">
-                  <div className="pixel-window">
-                    <div className="pixel-window-titlebar">
-                      <span>lofi_player.exe</span>
-                      <div className="flex gap-1.5">
-                        <div className="pixel-window-dot" onClick={() => setShowMusic(false)} />
-                      </div>
-                    </div>
-                    <div className="pixel-window-body bg-cream p-4 flex flex-col gap-3">
-                      <div className="flex items-center gap-2">
-                        <button 
-                          onClick={onToggleMusic}
-                          className="pixel-btn bg-charcoal text-ivory px-3 py-1 text-xs"
-                        >
-                          {isMusicPlaying ? 'TẠM DỪNG' : 'PHÁT NHẠC'}
-                        </button>
-                      </div>
-                      
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-2 px-2 py-1 text-xs font-pixel bg-mint/20 text-charcoal rounded-sm">
-                          <span>🎧</span> 
-                          <span>Lofi Chill</span>
-                          {isMusicPlaying && <span className="ml-auto flex h-2 w-2 relative">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-mint opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-mint"></span>
-                          </span>}
+              {/* Method selector */}
+              <div className="relative">
+                <button
+                  onClick={() => { closeAllPopups(); setShowMethodSelector(!showMethodSelector) }}
+                  className="pixel-btn-dark px-3 py-1.5 flex flex-col items-start"
+                >
+                  <span className="font-pixel text-sm text-mint">{activeMethod.name}</span>
+                  <span className="text-[10px] text-ivory/70">
+                    {activeMethod.type === 'stopwatch'
+                      ? 'Flow'
+                      : `${activeMethod.workMinutes}w / ${activeMethod.breakMinutes}b`
+                    }
+                  </span>
+                </button>
+
+                {showMethodSelector && (
+                  <div className="absolute bottom-full left-0 mb-2 w-72 animate-slide-up">
+                    <div className="pixel-window">
+                      <div className="pixel-window-titlebar">
+                        <span>method_selector.exe</span>
+                        <div className="flex gap-1.5">
+                          <div className="pixel-window-dot" onClick={() => setShowMethodSelector(false)} />
                         </div>
                       </div>
+                      <div className="pixel-window-body bg-cream p-3">
+                        <MethodSelector
+                          activeMethod={activeMethod}
+                          onChangeMethod={(id) => {
+                            onChangeMethod(id)
+                            setShowMethodSelector(false)
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
 
-                      <div className="flex flex-col gap-1 mt-2 border-t border-charcoal/10 pt-2">
-                        <div className="flex justify-between items-center text-[10px] text-charcoal/70">
-                          <span>Âm lượng</span>
-                          <span>{musicVolume}%</span>
+            {/* RIGHT: Controls */}
+            <div className="flex items-center gap-2">
+
+              {/* Background picker */}
+              <div className="relative">
+                <button
+                  onClick={() => { closeAllPopups(); setShowBgPicker(!showBgPicker) }}
+                  className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${showBgPicker ? 'text-mint border-mint' : 'text-ivory'}`}
+                  title="Backgrounds"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                </button>
+
+                {showBgPicker && (
+                  <div className="absolute bottom-full right-0 mb-2 w-80 sm:w-[400px] animate-slide-up">
+                    <div className="pixel-window">
+                      <div className="pixel-window-titlebar">
+                        <span>display_settings.exe</span>
+                        <div className="flex gap-1.5">
+                          <div className="pixel-window-dot" onClick={() => setShowBgPicker(false)} />
                         </div>
-                        <input 
-                          type="range" 
-                          min="0" 
-                          max="100" 
-                          value={musicVolume}
-                          onChange={(e) => onChangeMusicVolume(parseInt(e.target.value))}
+                      </div>
+                      <div className="pixel-window-body bg-cream p-0">
+                        <BackgroundPicker
+                          activeBackgroundId={activeBackgroundId}
+                          onChange={(id) => onChangeBackground(id)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Timer toggle */}
+              <button
+                onClick={onToggleTimer}
+                className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isTimerVisible ? 'text-mint border-mint' : 'text-ivory'}`}
+                title="Ẩn/Hiện Đồng hồ"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </button>
+
+              {/* Background volume */}
+              <div className="relative">
+                <button
+                  onClick={() => { closeAllPopups(); setShowVolume(!showVolume) }}
+                  className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${showVolume ? 'text-mint border-mint' : 'text-ivory'}`}
+                  title="Âm lượng video nền"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    {bgVolume > 0 && <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>}
+                    {bgVolume > 50 && <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>}
+                    {bgVolume === 0 && <line x1="23" y1="1" x2="1" y2="23"/>}
+                  </svg>
+                </button>
+
+                {showVolume && (
+                  <div className="absolute bottom-full right-0 mb-2 w-48 animate-slide-up">
+                    <div className="pixel-window">
+                      <div className="pixel-window-titlebar">
+                        <span>bg_volume.exe</span>
+                        <div className="flex gap-1.5">
+                          <div className="pixel-window-dot" onClick={() => setShowVolume(false)} />
+                        </div>
+                      </div>
+                      <div className="pixel-window-body bg-cream p-4 flex flex-col gap-2">
+                        <div className="flex justify-between items-center text-xs text-charcoal font-pixel mb-1">
+                          <span>Âm lượng nền</span>
+                          <span>{bgVolume}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="0" max="100"
+                          value={bgVolume}
+                          onChange={(e) => onChangeVolume(parseInt(e.target.value))}
                           className="w-full accent-mint"
                         />
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
+
+              {/* Music player */}
+              <div className="relative">
+                <button
+                  onClick={() => { closeAllPopups(); setShowMusic(!showMusic) }}
+                  className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isMusicPlaying ? 'text-mint border-mint animate-pulse' : 'text-ivory'}`}
+                  title="Nhạc nền"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                  </svg>
+                </button>
+
+                {showMusic && (
+                  <div className="absolute bottom-full right-0 mb-2 w-56 animate-slide-up">
+                    <div className="pixel-window">
+                      <div className="pixel-window-titlebar">
+                        <span>music_player.exe</span>
+                        <div className="flex gap-1.5">
+                          <div className="pixel-window-dot" onClick={() => setShowMusic(false)} />
+                        </div>
+                      </div>
+                      <div className="pixel-window-body bg-cream p-4 flex flex-col gap-3">
+                        {/* Play / Pause */}
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => setIsMusicPlaying(!isMusicPlaying)}
+                            className="pixel-btn bg-charcoal text-ivory px-3 py-1 text-xs font-pixel"
+                          >
+                            {isMusicPlaying ? '⏸ TẠM DỪNG' : '▶ PHÁT NHẠC'}
+                          </button>
+                        </div>
+
+                        {/* Track list */}
+                        <div className="flex flex-col gap-1">
+                          {sounds.map(track => (
+                            <button
+                              key={track.id}
+                              onClick={() => {
+                                setActiveMusicId(track.id)
+                                setIsMusicPlaying(true)
+                              }}
+                              className={`flex items-center gap-2 px-2 py-1.5 text-xs font-pixel rounded-sm transition-colors ${
+                                activeMusicId === track.id
+                                  ? 'bg-mint/20 text-charcoal'
+                                  : 'text-charcoal/70 hover:bg-outline/10'
+                              }`}
+                            >
+                              <span>{track.icon}</span>
+                              <span>{track.name}</span>
+                              {activeMusicId === track.id && isMusicPlaying && (
+                                <span className="ml-auto flex h-2 w-2 relative">
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-mint opacity-75" />
+                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-mint" />
+                                </span>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Volume */}
+                        <div className="flex flex-col gap-1 border-t border-charcoal/10 pt-2">
+                          <div className="flex justify-between items-center text-[10px] text-charcoal/70 font-pixel">
+                            <span>Âm lượng</span>
+                            <span>{musicVolume}%</span>
+                          </div>
+                          <input
+                            type="range"
+                            min="0" max="100"
+                            value={musicVolume}
+                            onChange={(e) => setMusicVolume(parseInt(e.target.value))}
+                            className="w-full accent-mint"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Notes */}
+              <button
+                onClick={onToggleNotes}
+                className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isNotesOpen ? 'text-mint border-mint' : 'text-ivory'}`}
+                title="Notes (N)"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </button>
+
+              <FullscreenToggle />
+
+              {/* Hide toolbar */}
+              <button
+                onClick={() => setIsLockedHidden(true)}
+                className="pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center text-ivory/70 hover:text-ivory ml-1"
+                title="Ẩn thanh công cụ (Phím H)"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
             </div>
 
-            <button 
-              onClick={onToggleNotes}
-              className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isNotesOpen ? 'text-mint border-mint' : 'text-ivory'}`}
-              title="Notes (N)"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 20h9"></path>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-              </svg>
-            </button>
-            
-            <FullscreenToggle />
-
-            <button 
-              onClick={() => setIsLockedHidden(true)}
-              className="pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center text-ivory/70 hover:text-ivory ml-2"
-              title="Ẩn thanh công cụ (Phím H)"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
-            </button>
           </div>
-          
         </div>
       </div>
-    </div>
 
-      {/* Small floating button to unhide when locked */}
+      {/* Floating unhide button */}
       {isLockedHidden && (
         <button
           onClick={() => setIsLockedHidden(false)}
@@ -316,8 +434,8 @@ export default function Toolbar({
           title="Hiện thanh công cụ (Phím H)"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
           </svg>
         </button>
       )}

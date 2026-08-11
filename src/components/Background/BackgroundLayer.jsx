@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { backgrounds } from '../../data/backgrounds'
+import { backgrounds as defaultBackgrounds } from '../../data/backgrounds'
+import { useStore } from '../../store/useStore'
 
 /**
  * SeamlessVideo — hides the loop point via crossfade.
@@ -154,6 +155,7 @@ const SeamlessVideo = ({ src, muted, volume = 100, baseStyle }) => {
     top: 0, left: 0,
     width: '100%', height: '100%',
     objectFit: 'contain',
+    pointerEvents: 'none',
   }
 
   return (
@@ -164,6 +166,9 @@ const SeamlessVideo = ({ src, muted, volume = 100, baseStyle }) => {
         muted={muted}
         playsInline
         preload="auto"
+        disablePictureInPicture
+        disableRemotePlayback
+        controlsList="nodownload noplaybackrate"
         style={{ ...baseVStyle, opacity: 1 }}
       />
       <video
@@ -172,6 +177,9 @@ const SeamlessVideo = ({ src, muted, volume = 100, baseStyle }) => {
         muted={muted}
         playsInline
         preload="auto"
+        disablePictureInPicture
+        disableRemotePlayback
+        controlsList="nodownload noplaybackrate"
         style={{ ...baseVStyle, opacity: 0 }}
       />
     </div>
@@ -181,11 +189,14 @@ const SeamlessVideo = ({ src, muted, volume = 100, baseStyle }) => {
 // ── BackgroundLayer ───────────────────────────────────────────────────────────
 
 export default function BackgroundLayer({ activeBackgroundId, playSound = false, volume = 100 }) {
-  const [currentBg, setCurrentBg] = useState(backgrounds[0])
+  const customBackgrounds = useStore(state => state.customBackgrounds) || []
+  const allBackgrounds = [...defaultBackgrounds, ...customBackgrounds]
+  
+  const [currentBg, setCurrentBg] = useState(allBackgrounds[0])
   const [prevBg, setPrevBg] = useState(null)
 
   useEffect(() => {
-    const newBg = backgrounds.find(b => b.id === activeBackgroundId) || backgrounds[0]
+    const newBg = allBackgrounds.find(b => b.id === activeBackgroundId) || allBackgrounds[0]
     if (newBg.id !== currentBg.id) {
       setPrevBg(currentBg)
       setCurrentBg(newBg)

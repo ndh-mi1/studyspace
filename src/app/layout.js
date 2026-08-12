@@ -45,11 +45,14 @@ export const metadata = {
   },
 };
 
+import { Analytics } from '@vercel/analytics/react';
+
 export default function RootLayout({ children }) {
   return (
     <html lang="vi">
       <body className={`${vt323.variable} ${inter.variable} font-pixel antialiased bg-charcoal text-white`}>
         {children}
+        <Analytics />
       </body>
     </html>
   );

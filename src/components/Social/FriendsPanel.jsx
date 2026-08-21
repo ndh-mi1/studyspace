@@ -1,8 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '../../lib/supabase/client'
 import { formatFocusMinutes } from '../../lib/profileSync'
+
+function describeSupabaseError(error) {
+  if (!error) return 'Lỗi không xác định'
+  const code = error.code ? `[${error.code}] ` : ''
+  return `${code}${error.message || 'unknown'}`
+}
 
 export default function FriendsPanel({ userId, friendCode, onToast }) {
   const supabase = createClient()
@@ -11,6 +17,8 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
   const [incoming, setIncoming] = useState([])
   const [outgoing, setOutgoing] = useState([])
   const [busy, setBusy] = useState(false)
+  const [loadError, setLoadError] = useState(null)
+  const toastOnceRef = useRef(false)
 
   const load = useCallback(async () => {
     if (!userId) return
@@ -21,10 +29,23 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
       .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
 
     if (error) {
-      console.error(error)
-      onToast?.('CHƯA CẤU HÌNH BẢNG FRIENDSHIPS — CHẠY SQL MIGRATION', 'error')
+      console.error('friendships load:', error)
+      const detail = describeSupabaseError(error)
+      setLoadError(detail)
+      // PGRST205 = schema cache chưa thấy bảng mới
+      const hint =
+        error.code === 'PGRST205' || /schema cache|does not exist|not find the table/i.test(error.message || '')
+          ? 'Chạy SQL fix grants + NOTIFY pgrst reload schema trong Supabase.'
+          : 'Kiểm tra RLS/GRANT bảng friendships.'
+      if (!toastOnceRef.current) {
+        toastOnceRef.current = true
+        onToast?.(`${detail} — ${hint}`, 'error')
+      }
       return
     }
+
+    setLoadError(null)
+    toastOnceRef.current = false
 
     const accepted = (rows || []).filter((r) => r.status === 'accepted')
     const pendingIn = (rows || []).filter(
@@ -72,7 +93,7 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
         id: r.addressee_id,
       }))
     )
-  }, [userId, onToast])
+  }, [userId])
 
   useEffect(() => {
     load()
@@ -170,6 +191,14 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
   return (
     <div className="pixel-panel p-6 bg-black/40 backdrop-blur-md">
       <h3 className="text-lg text-mint tracking-wider mb-4">BẠN BÈ</h3>
+
+      {loadError && (
+        <div className="mb-4 border-2 border-red-500/70 bg-red-950/40 p-3 text-[10px] text-red-300 font-pixel leading-relaxed break-words">
+          LỖI SUPABASE: {loadError}
+          <br />
+          Chạy file <span className="text-mint">20260321_fix_friendships_grants.sql</span> (có NOTIFY reload schema).
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3 mb-6">
         <div className="flex-1 min-w-[140px]">

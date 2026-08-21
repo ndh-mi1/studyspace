@@ -163,10 +163,8 @@ export default function Home() {
               RETRO FOCUS OS · v1.0
             </p>
 
-            <h1 className="font-pixel text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-mint tracking-wide leading-[0.95] text-balance drop-shadow-[0_0_28px_rgba(52,211,153,0.25)]">
-              STUDY
-              <br />
-              SPACE
+            <h1 className="font-pixel text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-mint tracking-wide leading-none whitespace-nowrap text-balance drop-shadow-[0_0_28px_rgba(52,211,153,0.25)]">
+              STUDY SPACE
             </h1>
 
             <p className="font-pixel text-base sm:text-xl text-ivory/75 leading-relaxed max-w-md text-pretty">

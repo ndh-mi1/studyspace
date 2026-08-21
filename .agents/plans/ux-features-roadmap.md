@@ -480,8 +480,8 @@ F7 + T4 ────────────────────────
 | U5 | done | Sprint 1 — EmptyPixel CTAs |
 | F1 | done | Sprint 2 — week/month/all |
 | F2 | done | Sprint 2 — streak & badges |
-| F3 | pending | |
-| F4 | pending | |
+| F3 | done | Sprint 3 — presence |
+| F4 | done | Sprint 3 — playlists |
 | F5 | done | Sprint 2 — daily pomodoro goal |
-| F6 | pending | |
+| F6 | done | Sprint 3 — share week card |
 | F7 | pending | |

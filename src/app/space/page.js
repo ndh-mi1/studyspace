@@ -12,7 +12,9 @@ import Toolbar from '../../components/UI/Toolbar'
 import NotePanel from '../../components/Notes/NotePanel'
 import LoadingScreen from '../../components/UI/LoadingScreen'
 import SpaceTips from '../../components/UI/SpaceTips'
+import FriendsPresence from '../../components/Social/FriendsPresence'
 import { useCloudSync } from '../../hooks/useCloudSync'
+import { useFriendsPresence } from '../../hooks/useFriendsPresence'
 
 export default function StudySpace() {
   useCloudSync() // Kích hoạt đồng bộ hóa dữ liệu với Supabase
@@ -43,6 +45,14 @@ export default function StudySpace() {
   const activeMethod = allMethods.find(m => m.id === activeMethodId) || defaultMethods[0]
 
   const timer = useTimer(activeMethod)
+
+  const presenceStatus =
+    timer.isRunning && timer.mode === 'work' ? 'focus' : 'idle'
+  const { peers } = useFriendsPresence({
+    enabled: true,
+    status: presenceStatus,
+    methodName: activeMethod?.name || '',
+  })
 
   const showSpaceToast = (message, type = 'success') => {
     setSpaceToast({ message, type })
@@ -113,6 +123,12 @@ export default function StudySpace() {
   return (
     <main className="relative min-h-screen w-full overflow-hidden font-pixel">
       <BackgroundLayer activeBackgroundId={activeBackgroundId} playSound={true} volume={bgVolume} />
+
+      {peers.length > 0 && (
+        <div className="fixed top-4 right-4 z-20 max-w-xs">
+          <FriendsPresence peers={peers} compact />
+        </div>
+      )}
 
       {/* Cảnh báo uống nước */}
       {timer.waterReminder && (

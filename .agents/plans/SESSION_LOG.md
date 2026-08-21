@@ -106,3 +106,19 @@ Protocol: `.agents/workflows/session-end-review.md` · Template: `.agents/templa
 - **Kết quả:** `ship`
 - **Đã làm:** 23 badges / 6 nhóm + rarity UI; stats early/late/weekend/deep/day
 - **Lệch plan?** `scope-add` — mở rộng BADGE_DEFS so với 5 badge gốc
+
+---
+
+### Phiên: 2026-03-21 — Sprint 3 (F3/F4/F6)
+
+- **Epic / task:** F3, F4, F6
+- **Commit:** pending
+- **Kết quả:** `ship`
+- **AC:**
+  - [x] F3 presence bạn bè online/focus trên /space + profile → `met`
+  - [x] F4 playlist + shuffle không lặp liền → `met`
+  - [x] F6 share/download PNG tuần → `met`
+- **Nợ phiên sau:**
+  1. User chạy `20260321_sprint3_playlists.sql`
+  2. Bật Realtime trên project Supabase nếu presence không hiện
+  3. Sprint 4 (mobile + PWA)

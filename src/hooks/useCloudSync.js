@@ -77,6 +77,9 @@ export function useCloudSync() {
             ...(userData.daily_goal
               ? { dailyPomodoroGoal: userData.daily_goal }
               : {}),
+            ...(Array.isArray(userData.playlists)
+              ? { playlists: userData.playlists }
+              : {}),
           })
         }
 
@@ -113,8 +116,9 @@ export function useCloudSync() {
           const bgChanged = state.customBackgrounds !== prevState.customBackgrounds
           const musicChanged = state.customMusicTracks !== prevState.customMusicTracks
           const goalChanged = state.dailyPomodoroGoal !== prevState.dailyPomodoroGoal
+          const playlistsChanged = state.playlists !== prevState.playlists
 
-          if (noteChanged || checklistChanged || bgChanged || musicChanged || goalChanged) {
+          if (noteChanged || checklistChanged || bgChanged || musicChanged || goalChanged || playlistsChanged) {
             isPendingSync.current = true
             if (syncTimeout.current) clearTimeout(syncTimeout.current)
             
@@ -143,6 +147,7 @@ export function useCloudSync() {
                 custom_backgrounds: state.customBackgrounds,
                 custom_music: state.customMusicTracks,
                 daily_goal: state.dailyPomodoroGoal,
+                playlists: state.playlists,
               })
 
               isPendingSync.current = false

@@ -12,13 +12,17 @@ import LeaderboardPanel from '../../components/Social/LeaderboardPanel'
 import FocusHeatmap from '../../components/Social/FocusHeatmap'
 import SchemaHealthBanner from '../../components/Social/SchemaHealthBanner'
 import StreakBadgePanel from '../../components/Social/StreakBadgePanel'
+import ShareWeekCard from '../../components/Social/ShareWeekCard'
+import FriendsPresence from '../../components/Social/FriendsPresence'
 import { ensureProfileRow } from '../../lib/profileSync'
 import { refreshStreakAndBadges } from '../../lib/streaks'
 import { useCloudSync } from '../../hooks/useCloudSync'
+import { useFriendsPresence } from '../../hooks/useFriendsPresence'
 
 export default function ProfilePage() {
   useCloudSync()
   const supabase = createClient()
+  const { peers } = useFriendsPresence({ enabled: true, status: 'idle', methodName: '' })
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showAvatarPicker, setShowAvatarPicker] = useState(false)
@@ -401,6 +405,18 @@ export default function ProfilePage() {
             bestStreak={streakInfo.bestStreak}
             badges={streakInfo.badges}
           />
+
+          <ShareWeekCard
+            username={user.user_metadata?.username || user.email?.split('@')[0]}
+            avatarUrl={avatarUrl}
+            streak={streakInfo.currentStreak}
+            focusLogs={focusLogs}
+          />
+
+          <div className="pixel-panel p-4 bg-black/40 backdrop-blur-md">
+            <h3 className="text-sm text-mint tracking-wider mb-3 font-pixel">BẠN ĐANG ONLINE</h3>
+            <FriendsPresence peers={peers} />
+          </div>
 
           <div ref={friendsSectionRef}>
             <FriendsPanel

@@ -38,11 +38,25 @@ export default function Toolbar({
   const customMusicTracks = useStore(state => state.customMusicTracks)
   const addCustomMusicTrack = useStore(state => state.addCustomMusicTrack)
   const deleteCustomMusicTrack = useStore(state => state.deleteCustomMusicTrack)
+  const playlists = useStore(state => state.playlists)
+  const activePlaylistId = useStore(state => state.activePlaylistId)
+  const setActivePlaylistId = useStore(state => state.setActivePlaylistId)
+  const musicShuffle = useStore(state => state.musicShuffle)
+  const setMusicShuffle = useStore(state => state.setMusicShuffle)
+  const lastPlayedTrackId = useStore(state => state.lastPlayedTrackId)
+  const setLastPlayedTrackId = useStore(state => state.setLastPlayedTrackId)
+  const addPlaylist = useStore(state => state.addPlaylist)
+  const deletePlaylist = useStore(state => state.deletePlaylist)
+  const toggleTrackInPlaylist = useStore(state => state.toggleTrackInPlaylist)
 
   // Audio element
   const audioRef = useRef(null)
   const allMusicTracks = [...sounds, ...(customMusicTracks || [])]
   const activeMusicTrack = allMusicTracks.find(s => s.id === activeMusicId) || sounds[0]
+  const activePlaylist = (playlists || []).find((p) => p.id === activePlaylistId) || null
+  const playlistMode = !!activePlaylist && (activePlaylist.trackIds || []).length > 0
+  const [musicTab, setMusicTab] = useState('tracks') // tracks | playlists
+  const [newPlaylistName, setNewPlaylistName] = useState('')
   const supabase = createClient()
   
   const [avatarUrl, setAvatarUrl] = useState(null)
@@ -143,6 +157,28 @@ export default function Toolbar({
     deleteCustomMusicTrack(track.id)
   }
 
+  const playNextInPlaylist = () => {
+    if (!activePlaylist) return
+    const ids = (activePlaylist.trackIds || []).filter((id) =>
+      allMusicTracks.some((t) => t.id === id)
+    )
+    if (ids.length === 0) return
+
+    let nextId
+    if (musicShuffle && ids.length > 1) {
+      const pool = ids.filter((id) => id !== activeMusicId && id !== lastPlayedTrackId)
+      const choices = pool.length > 0 ? pool : ids.filter((id) => id !== activeMusicId)
+      const arr = choices.length > 0 ? choices : ids
+      nextId = arr[Math.floor(Math.random() * arr.length)]
+    } else {
+      const idx = Math.max(0, ids.indexOf(activeMusicId))
+      nextId = ids[(idx + 1) % ids.length]
+    }
+    setLastPlayedTrackId(activeMusicId)
+    setActiveMusicId(nextId)
+    setIsMusicPlaying(true)
+  }
+
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = Math.max(0, Math.min(100, musicVolume)) / 100
@@ -210,11 +246,19 @@ export default function Toolbar({
         key={activeMusicTrack?.url || activeMusicId}
         ref={audioRef}
         src={activeMusicTrack.url}
-        loop
+        loop={!playlistMode}
         preload="auto"
+        onEnded={() => {
+          if (playlistMode) playNextInPlaylist()
+        }}
         onLoadedMetadata={(e) => {
-          if (e.target.duration > 0 && e.target.currentTime === 0 && !String(activeMusicId).startsWith('custom-music-')) {
-            e.target.currentTime = Math.random() * e.target.duration;
+          if (
+            e.target.duration > 0 &&
+            e.target.currentTime === 0 &&
+            !playlistMode &&
+            !String(activeMusicId).startsWith('custom-music-')
+          ) {
+            e.target.currentTime = Math.random() * e.target.duration
           }
           if (isMusicPlaying) {
             e.target.play().catch(() => setIsMusicPlaying(false))
@@ -416,7 +460,7 @@ export default function Toolbar({
                 </button>
 
                 {showMusic && (
-                  <div className="absolute bottom-full right-0 mb-2 w-64 animate-slide-up">
+                  <div className="absolute bottom-full right-0 mb-2 w-72 animate-slide-up">
                     <div className="pixel-window">
                       <div className="pixel-window-titlebar">
                         <span>music_player.exe</span>
@@ -424,14 +468,13 @@ export default function Toolbar({
                           <div className="pixel-window-dot" onClick={() => setShowMusic(false)} />
                         </div>
                       </div>
-                      <div className="pixel-window-body bg-cream p-4 flex flex-col gap-3">
-                        {/* Play / Pause */}
+                      <div className="pixel-window-body bg-cream p-3 flex flex-col gap-2 max-h-[70vh] overflow-y-auto">
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => setIsMusicPlaying(!isMusicPlaying)}
                             className="pixel-btn bg-charcoal text-ivory px-3 py-1 text-xs font-pixel"
                           >
-                            {isMusicPlaying ? '⏸ TẠM DỪNG' : '▶ PHÁT NHẠC'}
+                            {isMusicPlaying ? '⏸ TẠM DỪNG' : '▶ PHÁT'}
                           </button>
                           <label
                             className={`pixel-btn pixel-btn-mint px-2 py-1 text-[10px] font-pixel cursor-pointer ${
@@ -449,64 +492,163 @@ export default function Toolbar({
                               disabled={musicUploading}
                             />
                           </label>
+                          {playlistMode && (
+                            <button
+                              type="button"
+                              onClick={playNextInPlaylist}
+                              className="pixel-btn pixel-btn-dark px-2 py-1 text-[10px] font-pixel"
+                              title="Bài tiếp"
+                            >
+                              ⏭
+                            </button>
+                          )}
                         </div>
 
-                        {/* Track list */}
-                        <div className="flex flex-col gap-1 max-h-40 overflow-y-auto">
-                          {allMusicTracks.map(track => (
-                            <div
-                              key={track.id}
-                              className={`flex items-center gap-1 px-1 py-0.5 rounded-sm ${
-                                activeMusicId === track.id ? 'bg-mint/20' : ''
-                              }`}
-                            >
+                        <div className="flex border-2 border-outline">
+                          <button
+                            type="button"
+                            onClick={() => setMusicTab('tracks')}
+                            className={`flex-1 py-1 text-[9px] font-pixel ${musicTab === 'tracks' ? 'bg-mint text-charcoal' : 'bg-cream text-charcoal/60'}`}
+                          >
+                            BÀI HÁT
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setMusicTab('playlists')}
+                            className={`flex-1 py-1 text-[9px] font-pixel border-l-2 border-outline ${musicTab === 'playlists' ? 'bg-mint text-charcoal' : 'bg-cream text-charcoal/60'}`}
+                          >
+                            PLAYLIST
+                          </button>
+                        </div>
+
+                        {musicTab === 'tracks' ? (
+                          <>
+                            <div className="flex flex-col gap-1 max-h-36 overflow-y-auto">
+                              {allMusicTracks.map(track => (
+                                <div
+                                  key={track.id}
+                                  className={`flex items-center gap-1 px-1 py-0.5 rounded-sm ${
+                                    activeMusicId === track.id ? 'bg-mint/20' : ''
+                                  }`}
+                                >
+                                  <button
+                                    onClick={() => {
+                                      setActivePlaylistId(null)
+                                      setActiveMusicId(track.id)
+                                      setIsMusicPlaying(true)
+                                    }}
+                                    className="flex-1 flex items-center gap-2 px-1 py-1 text-xs font-pixel text-left text-charcoal/80"
+                                  >
+                                    <span>{track.icon || '♪'}</span>
+                                    <span className="truncate">{track.name}</span>
+                                    {activeMusicId === track.id && isMusicPlaying && (
+                                      <span className="ml-auto music-eq shrink-0">
+                                        <span /><span /><span />
+                                      </span>
+                                    )}
+                                  </button>
+                                  {activePlaylist && (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleTrackInPlaylist(activePlaylist.id, track.id)}
+                                      className={`text-[10px] font-pixel px-1 ${
+                                        activePlaylist.trackIds.includes(track.id) ? 'text-mint-dark' : 'text-charcoal/40'
+                                      }`}
+                                      title="Thêm/xóa khỏi playlist đang chọn"
+                                    >
+                                      {activePlaylist.trackIds.includes(track.id) ? '✓' : '+'}
+                                    </button>
+                                  )}
+                                  {track.filePath && (
+                                    <button
+                                      onClick={() => handleDeleteMusic(track)}
+                                      className="text-red-500 text-sm px-1"
+                                    >
+                                      ×
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                            {(customMusicTracks || []).length === 0 && (
+                              <p className="font-pixel text-[9px] text-charcoal/50">
+                                Chưa có nhạc riêng — bấm + UP.
+                              </p>
+                            )}
+                          </>
+                        ) : (
+                          <div className="flex flex-col gap-2">
+                            <div className="flex gap-1">
+                              <input
+                                value={newPlaylistName}
+                                onChange={(e) => setNewPlaylistName(e.target.value)}
+                                placeholder="Tên playlist"
+                                className="pixel-input !text-[10px] !py-1 flex-1 !text-charcoal !bg-ivory"
+                                maxLength={24}
+                              />
                               <button
+                                type="button"
+                                className="pixel-btn pixel-btn-mint px-2 text-[9px]"
                                 onClick={() => {
-                                  setActiveMusicId(track.id)
-                                  setIsMusicPlaying(true)
+                                  if (!newPlaylistName.trim()) return
+                                  addPlaylist(newPlaylistName.trim(), [activeMusicId])
+                                  setNewPlaylistName('')
+                                  showMusicToast('ĐÃ TẠO PLAYLIST')
                                 }}
-                                className={`flex-1 flex items-center gap-2 px-1 py-1 text-xs font-pixel text-left transition-colors ${
-                                  activeMusicId === track.id
-                                    ? 'text-charcoal'
-                                    : 'text-charcoal/70 hover:bg-outline/10'
-                                }`}
                               >
-                                <span>{track.icon || '🎵'}</span>
-                                <span className="truncate">{track.name}</span>
-                                {activeMusicId === track.id && isMusicPlaying && (
-                                  <span className="ml-auto music-eq shrink-0">
-                                    <span /><span /><span />
-                                  </span>
-                                )}
+                                TẠO
                               </button>
-                              {track.filePath && (
+                            </div>
+                            <label className="flex items-center gap-2 font-pixel text-[9px] text-charcoal/70">
+                              <input
+                                type="checkbox"
+                                checked={musicShuffle}
+                                onChange={(e) => setMusicShuffle(e.target.checked)}
+                              />
+                              Shuffle (không lặp liền)
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => setActivePlaylistId(null)}
+                              className={`text-left px-2 py-1 text-[10px] font-pixel ${!activePlaylistId ? 'bg-mint/20' : 'hover:bg-outline/10'} text-charcoal`}
+                            >
+                              ● Phát từng bài (loop)
+                            </button>
+                            {(playlists || []).map((pl) => (
+                              <div key={pl.id} className="flex items-center gap-1 border border-charcoal/20 px-1">
                                 <button
-                                  onClick={() => handleDeleteMusic(track)}
-                                  className="text-red-500 hover:text-red-700 text-sm px-1 shrink-0"
-                                  title="Xóa nhạc"
+                                  type="button"
+                                  onClick={() => {
+                                    setActivePlaylistId(pl.id)
+                                    const first = pl.trackIds?.[0]
+                                    if (first) {
+                                      setActiveMusicId(first)
+                                      setIsMusicPlaying(true)
+                                    }
+                                  }}
+                                  className={`flex-1 text-left py-1 text-[10px] font-pixel truncate ${
+                                    activePlaylistId === pl.id ? 'text-mint-dark' : 'text-charcoal/70'
+                                  }`}
+                                >
+                                  {activePlaylistId === pl.id ? '▶ ' : ''}{pl.name} ({pl.trackIds?.length || 0})
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => deletePlaylist(pl.id)}
+                                  className="text-red-500 px-1 text-sm"
                                 >
                                   ×
                                 </button>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-
-                        {(customMusicTracks || []).length === 0 && (
-                          <div className="border border-dashed border-charcoal/30 p-2 flex items-center gap-2">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src="/avatars/cat.png" alt="" className="w-8 h-8 pixelated border border-charcoal/40 object-cover" />
-                            <p className="font-pixel text-[9px] text-charcoal/60 leading-snug flex-1">
-                              Chưa có nhạc riêng. Bấm <span className="text-mint-dark">+ UP</span> để tải MP3 của bạn.
-                            </p>
+                              </div>
+                            ))}
+                            {(playlists || []).length === 0 && (
+                              <p className="font-pixel text-[9px] text-charcoal/50">
+                                Tạo playlist rồi tick + trên tab Bài hát để thêm track.
+                              </p>
+                            )}
                           </div>
                         )}
 
-                        <p className="text-[9px] text-charcoal/50 font-pixel leading-snug">
-                          Tối đa 5 bài · MP3/WAV/OGG · ≤12MB
-                        </p>
-
-                        {/* Volume */}
                         <div className="flex flex-col gap-1 border-t border-charcoal/10 pt-2">
                           <div className="flex justify-between items-center text-[10px] text-charcoal/70 font-pixel">
                             <span>Âm lượng</span>

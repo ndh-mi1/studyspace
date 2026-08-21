@@ -61,6 +61,50 @@ export const useStore = create(
       deleteCustomMusicTrack: (id) => set((state) => ({
         customMusicTracks: state.customMusicTracks.filter((t) => t.id !== id),
         activeMusicId: state.activeMusicId === id ? sounds[0].id : state.activeMusicId,
+        playlists: (state.playlists || []).map((pl) => ({
+          ...pl,
+          trackIds: (pl.trackIds || []).filter((tid) => tid !== id),
+        })),
+      })),
+
+      // Playlists: [{ id, name, trackIds: string[] }]
+      playlists: [],
+      activePlaylistId: null,
+      setActivePlaylistId: (id) => set({ activePlaylistId: id }),
+      musicShuffle: true,
+      setMusicShuffle: (v) => set({ musicShuffle: !!v }),
+      lastPlayedTrackId: null,
+      setLastPlayedTrackId: (id) => set({ lastPlayedTrackId: id }),
+      addPlaylist: (name, trackIds = []) => set((state) => ({
+        playlists: [
+          ...state.playlists,
+          {
+            id: crypto.randomUUID(),
+            name: (name || 'Playlist').slice(0, 32),
+            trackIds: trackIds || [],
+          },
+        ],
+      })),
+      updatePlaylistTracks: (id, trackIds) => set((state) => ({
+        playlists: state.playlists.map((pl) =>
+          pl.id === id ? { ...pl, trackIds } : pl
+        ),
+      })),
+      deletePlaylist: (id) => set((state) => ({
+        playlists: state.playlists.filter((pl) => pl.id !== id),
+        activePlaylistId: state.activePlaylistId === id ? null : state.activePlaylistId,
+      })),
+      toggleTrackInPlaylist: (playlistId, trackId) => set((state) => ({
+        playlists: state.playlists.map((pl) => {
+          if (pl.id !== playlistId) return pl
+          const has = pl.trackIds.includes(trackId)
+          return {
+            ...pl,
+            trackIds: has
+              ? pl.trackIds.filter((t) => t !== trackId)
+              : [...pl.trackIds, trackId],
+          }
+        }),
       })),
 
       // ── Method State ────────────────────────────────────────────────────
@@ -153,6 +197,9 @@ export const useStore = create(
         customMethods: state.customMethods,
         customBackgrounds: state.customBackgrounds,
         customMusicTracks: state.customMusicTracks,
+        playlists: state.playlists,
+        activePlaylistId: state.activePlaylistId,
+        musicShuffle: state.musicShuffle,
         dailyFocusTime: state.dailyFocusTime,
         dailyPomodoroGoal: state.dailyPomodoroGoal,
         dailyPomodoroCount: state.dailyPomodoroCount,

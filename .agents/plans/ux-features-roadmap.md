@@ -472,7 +472,7 @@ F7 + T4 ────────────────────────
 | T1 | done | SchemaHealthBanner |
 | T2 | done | Stopwatch Kết thúc ≥5p |
 | T3 | done | public_profiles view + fetchPublicProfiles |
-| T4 | pending | |
+| T4 | done | Sprint 4 — PWA manifest + icons |
 | U1 | done | Sprint 1 — SpaceTips |
 | U2 | done | Sprint 1 — progress/eq/titlebar |
 | U3 | done | Sprint 1 — uiSounds WebAudio |
@@ -483,5 +483,5 @@ F7 + T4 ────────────────────────
 | F3 | done | Sprint 3 — presence |
 | F4 | done | Sprint 3 — playlists |
 | F5 | done | Sprint 2 — daily pomodoro goal |
-| F6 | done | Sprint 3 — share week card |
-| F7 | pending | |
+| F6 | done | Sprint 3 — share week card (+ polish preview) |
+| F7 | done | Sprint 4 — mobile safe-area / touch |

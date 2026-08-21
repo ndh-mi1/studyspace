@@ -239,7 +239,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 p-8 font-pixel text-white selection:bg-mint selection:text-black animate-fade-in relative overflow-y-auto pb-24">
+    <div className="min-h-screen bg-gray-900 p-4 sm:p-8 font-pixel text-white selection:bg-mint selection:text-black animate-fade-in relative overflow-x-hidden overflow-y-auto pb-28 pb-safe">
       {/* SNOW BACKGROUND */}
       <div className="fixed inset-0 z-0 opacity-40 pointer-events-none">
         <PixelSnow 
@@ -256,10 +256,10 @@ export default function ProfilePage() {
       </div>
 
       {/* HEADER */}
-      <div className="max-w-4xl mx-auto flex items-center justify-between mb-12 relative z-10">
-        <h1 className="text-3xl text-mint tracking-widest drop-shadow-[0_0_10px_rgba(46,213,115,0.5)]">HỒ SƠ CỦA TÔI</h1>
-        <Link href="/" className="pixel-btn-dark px-4 py-2 hover:text-mint flex items-center gap-2">
-          <span>&larr;</span> QUAY LẠI TRANG CHỦ
+      <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-12 relative z-10">
+        <h1 className="text-2xl sm:text-3xl text-mint tracking-widest drop-shadow-[0_0_10px_rgba(46,213,115,0.5)]">HỒ SƠ CỦA TÔI</h1>
+        <Link href="/" className="pixel-btn-dark px-4 py-2 min-h-[44px] hover:text-mint flex items-center gap-2 text-[10px] sm:text-xs">
+          <span>&larr;</span> QUAY LẠI
         </Link>
       </div>
 

@@ -122,3 +122,19 @@ Protocol: `.agents/workflows/session-end-review.md` · Template: `.agents/templa
   1. User chạy `20260321_sprint3_playlists.sql`
   2. Bật Realtime trên project Supabase nếu presence không hiện
   3. Sprint 4 (mobile + PWA)
+
+---
+
+### Phiên: 2026-08-21 — Share polish + badge glow + Sprint 4
+
+- **Epic / task:** F6 polish, F2 badge UI, F7, T4
+- **Commit:** pending
+- **Kết quả:** `ship`
+- **AC:**
+  - [x] ShareWeekCard preview pixel đẹp hơn → `met`
+  - [x] NHỊP SỐNG / Chim sớm icon sáng cùng rarity → `met`
+  - [x] F7 safe-area + touch ≥44px + timer mobile → `met`
+  - [x] T4 manifest + icons 192/512 → `met`
+- **Nợ phiên sau:**
+  1. Smoke Add to Home Screen trên Android
+  2. Optional: SW cache static (chưa làm — tránh rủi ro auth)

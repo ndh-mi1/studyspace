@@ -267,18 +267,18 @@ export default function Toolbar({
       />
 
       <div
-        className={`fixed bottom-0 left-0 right-0 z-30 transition-transform duration-300 ${
+        className={`fixed bottom-0 left-0 right-0 z-30 transition-transform duration-300 pb-safe ${
           isVisible && !isLockedHidden ? 'translate-y-0' : 'translate-y-full'
         }`}
       >
         <div className="pixel-panel-dark border-t-2 border-outline !border-b-0 !border-l-0 !border-r-0 !shadow-none rounded-none">
-          <div className="flex items-center justify-between px-4 py-2 max-w-5xl mx-auto relative">
+          <div className="flex items-center justify-between px-3 sm:px-4 py-2 max-w-5xl mx-auto relative gap-1">
 
             {/* LEFT: Home + Method */}
             <div className="flex items-center gap-3">
               <Link
                 href="/"
-                className="pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center text-ivory no-underline"
+                className="pixel-btn-dark pixel-btn-sm w-11 h-11 touch-target flex items-center justify-center text-ivory no-underline"
                 title="Trang chủ"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -325,7 +325,7 @@ export default function Toolbar({
                 </button>
 
                 {showMethodSelector && (
-                  <div className="absolute bottom-full left-0 mb-2 w-72 animate-slide-up">
+                  <div className="absolute bottom-full left-0 mb-2 w-[min(18rem,calc(100vw-1.5rem))] max-h-[min(70vh,28rem)] overflow-y-auto animate-slide-up">
                     <div className="pixel-window">
                       <div className="pixel-window-titlebar">
                         <span>method_selector.exe</span>
@@ -355,7 +355,7 @@ export default function Toolbar({
               <div className="relative">
                 <button
                   onClick={() => { closeAllPopups(); setShowBgPicker(!showBgPicker) }}
-                  className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${showBgPicker ? 'text-mint border-mint' : 'text-ivory'}`}
+                  className={`pixel-btn-dark pixel-btn-sm w-11 h-11 touch-target flex items-center justify-center ${showBgPicker ? 'text-mint border-mint' : 'text-ivory'}`}
                   title="Backgrounds"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -366,7 +366,7 @@ export default function Toolbar({
                 </button>
 
                 {showBgPicker && (
-                  <div className="absolute bottom-full right-0 mb-2 w-80 sm:w-[400px] animate-slide-up">
+                  <div className="absolute bottom-full right-0 mb-2 w-[min(20rem,calc(100vw-1.5rem))] sm:w-[400px] max-h-[min(70vh,32rem)] overflow-y-auto animate-slide-up">
                     <div className="pixel-window">
                       <div className="pixel-window-titlebar">
                         <span>display_settings.exe</span>
@@ -388,7 +388,7 @@ export default function Toolbar({
               {/* Timer toggle */}
               <button
                 onClick={onToggleTimer}
-                className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isTimerVisible ? 'text-mint border-mint' : 'text-ivory'}`}
+                className={`pixel-btn-dark pixel-btn-sm w-11 h-11 touch-target flex items-center justify-center ${isTimerVisible ? 'text-mint border-mint' : 'text-ivory'}`}
                 title="Ẩn/Hiện Đồng hồ"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -401,7 +401,7 @@ export default function Toolbar({
               <div className="relative">
                 <button
                   onClick={() => { closeAllPopups(); setShowVolume(!showVolume) }}
-                  className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${showVolume ? 'text-mint border-mint' : 'text-ivory'}`}
+                  className={`pixel-btn-dark pixel-btn-sm w-11 h-11 touch-target flex items-center justify-center ${showVolume ? 'text-mint border-mint' : 'text-ivory'}`}
                   title="Âm lượng video nền"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -443,7 +443,7 @@ export default function Toolbar({
               <div className="relative">
                 <button
                   onClick={() => { closeAllPopups(); setShowMusic(!showMusic) }}
-                  className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isMusicPlaying ? 'text-mint border-mint' : 'text-ivory'}`}
+                  className={`pixel-btn-dark pixel-btn-sm w-11 h-11 touch-target flex items-center justify-center ${isMusicPlaying ? 'text-mint border-mint' : 'text-ivory'}`}
                   title="Nhạc nền"
                 >
                   {isMusicPlaying ? (
@@ -460,7 +460,7 @@ export default function Toolbar({
                 </button>
 
                 {showMusic && (
-                  <div className="absolute bottom-full right-0 mb-2 w-72 animate-slide-up">
+                  <div className="absolute bottom-full right-0 mb-2 w-[min(18rem,calc(100vw-1.5rem))] max-h-[min(70vh,28rem)] overflow-y-auto animate-slide-up">
                     <div className="pixel-window">
                       <div className="pixel-window-titlebar">
                         <span>music_player.exe</span>
@@ -677,7 +677,7 @@ export default function Toolbar({
               {/* Notes */}
               <button
                 onClick={onToggleNotes}
-                className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isNotesOpen ? 'text-mint border-mint' : 'text-ivory'}`}
+                className={`pixel-btn-dark pixel-btn-sm w-11 h-11 touch-target flex items-center justify-center ${isNotesOpen ? 'text-mint border-mint' : 'text-ivory'}`}
                 title="Notes (N)"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -691,7 +691,7 @@ export default function Toolbar({
               {/* Hide toolbar */}
               <button
                 onClick={() => setIsLockedHidden(true)}
-                className="pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center text-ivory/70 hover:text-ivory ml-1"
+                className="pixel-btn-dark pixel-btn-sm w-11 h-11 touch-target flex items-center justify-center text-ivory/70 hover:text-ivory ml-1"
                 title="Ẩn thanh công cụ (Phím H)"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -709,7 +709,7 @@ export default function Toolbar({
       {isLockedHidden && (
         <button
           onClick={() => setIsLockedHidden(false)}
-          className="fixed bottom-4 right-4 z-40 pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center text-ivory/50 hover:text-ivory animate-fade-in"
+          className="fixed bottom-4 right-4 z-40 pixel-btn-dark pixel-btn-sm w-11 h-11 touch-target flex items-center justify-center text-ivory/50 hover:text-ivory animate-fade-in mb-[env(safe-area-inset-bottom,0px)]"
           title="Hiện thanh công cụ (Phím H)"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -59,9 +59,12 @@ export default function StreakBadgePanel({
                     >
                       <div className="flex items-start justify-between gap-1">
                         <span
-                          className={`w-8 h-8 flex items-center justify-center border-2 border-outline font-pixel text-sm ${
-                            unlocked ? `${rarity.glow} bg-black/50` : 'text-gray-600 bg-black/30'
+                          className={`w-9 h-9 flex items-center justify-center border-2 font-pixel text-base leading-none ${
+                            unlocked
+                              ? `${rarity.iconBox} ${rarity.iconFilter || ''}`
+                              : 'border-outline text-gray-600 bg-black/30'
                           }`}
+                          aria-hidden
                         >
                           {b.glyph}
                         </span>
@@ -69,7 +72,7 @@ export default function StreakBadgePanel({
                           {rarity.tag}
                         </span>
                       </div>
-                      <p className={`text-[10px] font-pixel tracking-wide leading-tight ${unlocked ? 'text-mint' : 'text-gray-500'}`}>
+                      <p className={`text-[10px] font-pixel tracking-wide leading-tight ${unlocked ? rarity.glow : 'text-gray-500'}`}>
                         {unlocked ? '★ ' : ''}{b.label}
                       </p>
                       <p className="text-[8px] text-gray-500 font-pixel leading-snug flex-1">{b.desc}</p>

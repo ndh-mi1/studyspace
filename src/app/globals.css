@@ -364,3 +364,21 @@ input[type='range']::-moz-range-thumb {
 .stagger-3 { animation: fadeUp 0.5s ease-out 300ms forwards; opacity: 0; }
 .stagger-4 { animation: fadeUp 0.5s ease-out 400ms forwards; opacity: 0; }
 .stagger-5 { animation: fadeUp 0.5s ease-out 500ms forwards; opacity: 0; }
+
+/* === Mobile / PWA safe areas === */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .touch-always-visible {
+    opacity: 1 !important;
+  }
+}

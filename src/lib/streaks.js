@@ -167,7 +167,8 @@ export const BADGE_DEFS = [
     desc: '≥ 3 phiên bắt đầu trước 8h sáng (VN)',
     category: 'rhythm',
     rarity: 'rare',
-    glyph: '☀',
+    // text-style sun (U+2600 + VS15) — nhận màu CSS, không bị emoji xám
+    glyph: '☀︎',
     check: (c) => c.earlySessions >= 3,
   },
   {
@@ -238,10 +239,34 @@ export const BADGE_CATEGORIES = [
 ]
 
 export const RARITY_STYLE = {
-  common: { border: 'border-cream/50', glow: 'text-cream', tag: 'THƯỜNG' },
-  rare: { border: 'border-pixel-blue', glow: 'text-pixel-blue', tag: 'HIẾM' },
-  epic: { border: 'border-pixel-orange', glow: 'text-pixel-orange', tag: 'SỬ THI' },
-  legend: { border: 'border-yellow-400', glow: 'text-yellow-400', tag: 'HUYỀN THOẠI' },
+  common: {
+    border: 'border-cream/60',
+    glow: 'text-cream',
+    tag: 'THƯỜNG',
+    iconBox: 'border-cream/70 bg-cream/15 text-cream',
+    iconFilter: '',
+  },
+  rare: {
+    border: 'border-pixel-blue',
+    glow: 'text-sky-300',
+    tag: 'HIẾM',
+    iconBox: 'border-pixel-blue bg-sky-500/25 text-sky-200 shadow-[0_0_14px_rgba(96,165,250,0.55)]',
+    iconFilter: 'brightness-125 saturate-150 contrast-110',
+  },
+  epic: {
+    border: 'border-pixel-orange',
+    glow: 'text-orange-300',
+    tag: 'SỬ THI',
+    iconBox: 'border-pixel-orange bg-orange-500/25 text-orange-200 shadow-[0_0_14px_rgba(249,115,22,0.5)]',
+    iconFilter: 'brightness-125 saturate-150',
+  },
+  legend: {
+    border: 'border-yellow-400',
+    glow: 'text-yellow-300',
+    tag: 'HUYỀN THOẠI',
+    iconBox: 'border-yellow-400 bg-yellow-400/20 text-yellow-200 shadow-[0_0_16px_rgba(251,191,36,0.55)]',
+    iconFilter: 'brightness-125 saturate-150',
+  },
 }
 
 /** YYYY-MM-DD theo TZ VN */

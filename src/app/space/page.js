@@ -74,6 +74,10 @@ export default function StudySpace() {
 
   useEffect(() => {
     setMounted(true)
+    // Mobile: đặt timer cao hơn để không bị toolbar che
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setPosition({ x: 0, y: -72 })
+    }
   }, [])
 
   // Update document title with timer
@@ -191,8 +195,8 @@ export default function StudySpace() {
               {/* Expand/Minimize button */}
               <button
                 onClick={(e) => { e.stopPropagation(); setIsMinimized(true); }}
-                className={`absolute top-2 right-2 pixel-btn pixel-btn-dark pixel-btn-sm w-8 h-8 flex items-center justify-center opacity-0 transition-opacity z-20 ${
-                  isDragging ? '' : 'group-hover:opacity-100'
+                className={`absolute top-2 right-2 pixel-btn pixel-btn-dark pixel-btn-sm w-10 h-10 touch-target flex items-center justify-center opacity-0 transition-opacity z-20 touch-always-visible ${
+                  isDragging ? 'opacity-100' : 'group-hover:opacity-100'
                 }`}
                 title="Thu nhỏ"
               >
@@ -201,7 +205,7 @@ export default function StudySpace() {
 
               {/* Drag indicator dots */}
               <div
-                className={`absolute top-2 left-1/2 -translate-x-1/2 flex gap-1 opacity-0 transition-opacity pointer-events-none ${
+                className={`absolute top-2 left-1/2 -translate-x-1/2 flex gap-1 opacity-0 transition-opacity pointer-events-none touch-always-visible ${
                   isDragging ? 'opacity-100' : 'group-hover:opacity-100'
                 }`}
               >

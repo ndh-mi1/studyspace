@@ -13,7 +13,7 @@ export default function TimerControls({
       <div className="flex items-center gap-4">
         <button
           onClick={onReset}
-          className="pixel-btn pixel-btn-dark pixel-btn-sm w-12 h-12 flex items-center justify-center"
+          className="pixel-btn pixel-btn-dark pixel-btn-sm w-12 h-12 touch-target flex items-center justify-center"
           title="Reset"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -24,7 +24,7 @@ export default function TimerControls({
 
         <button
           onClick={onToggle}
-          className="pixel-btn pixel-btn-mint px-8 py-3 w-40 flex items-center justify-center gap-2"
+          className="pixel-btn pixel-btn-mint px-8 py-3 min-h-[48px] w-44 touch-target flex items-center justify-center gap-2"
         >
           {isRunning ? (
             <>

@@ -160,11 +160,6 @@ export function useTimer(method) {
     targetTimeRef.current = null;
   }, [getInitialTime]);
 
-  const skipPhase = () => {
-    if (method.type === 'stopwatch') return;
-    handlePhaseEnd();
-  };
-
   useEffect(() => {
     resetTimer();
   }, [method.id, resetTimer]);
@@ -176,7 +171,6 @@ export function useTimer(method) {
     currentRound,
     toggleTimer,
     resetTimer,
-    skipPhase,
     waterReminder,
     clearWaterReminder,
   };

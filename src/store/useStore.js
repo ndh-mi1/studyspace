@@ -53,6 +53,16 @@ export const useStore = create(
       isMusicPlaying: false,
       setIsMusicPlaying: (isPlaying) => set({ isMusicPlaying: isPlaying }),
 
+      // Custom music uploads: [{ id, name, icon, url, filePath }]
+      customMusicTracks: [],
+      addCustomMusicTrack: (track) => set((state) => ({
+        customMusicTracks: [...state.customMusicTracks, track],
+      })),
+      deleteCustomMusicTrack: (id) => set((state) => ({
+        customMusicTracks: state.customMusicTracks.filter((t) => t.id !== id),
+        activeMusicId: state.activeMusicId === id ? sounds[0].id : state.activeMusicId,
+      })),
+
       // ── Method State ────────────────────────────────────────────────────
       activeMethodId: methods[0].id,
       setActiveMethodId: (id) => set({ activeMethodId: id }),
@@ -116,6 +126,7 @@ export const useStore = create(
         isTimerVisible: state.isTimerVisible,
         customMethods: state.customMethods,
         customBackgrounds: state.customBackgrounds,
+        customMusicTracks: state.customMusicTracks,
         dailyFocusTime: state.dailyFocusTime,
       }),
     }

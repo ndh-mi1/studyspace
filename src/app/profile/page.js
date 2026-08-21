@@ -6,12 +6,15 @@ import { useStore } from '../../store/useStore'
 import Link from 'next/link'
 import Image from 'next/image'
 import PixelSnow from '../../components/PixelSnow/PixelSnow'
-import { useRouter } from 'next/navigation'
 import AvatarPicker from '../../components/UI/AvatarPicker'
+import FriendsPanel from '../../components/Social/FriendsPanel'
+import LeaderboardPanel from '../../components/Social/LeaderboardPanel'
+import { ensureProfileRow } from '../../lib/profileSync'
+import { useCloudSync } from '../../hooks/useCloudSync'
 
 export default function ProfilePage() {
+  useCloudSync()
   const supabase = createClient()
-  const router = useRouter()
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showAvatarPicker, setShowAvatarPicker] = useState(false)
@@ -19,6 +22,7 @@ export default function ProfilePage() {
   const [newUsername, setNewUsername] = useState('')
   const [focusLogs, setFocusLogs] = useState([])
   const [totalFocus, setTotalFocus] = useState(0)
+  const [friendCode, setFriendCode] = useState('')
   const [uploading, setUploading] = useState(false)
   const [toast, setToast] = useState(null)
   
@@ -36,7 +40,22 @@ export default function ProfilePage() {
       const { data: { user } } = await supabase.auth.getUser()
       setUser(user)
       if (user) {
-        // Lấy lịch sử focus log trong 7 ngày gần nhất
+        const profile = await ensureProfileRow(user)
+        if (profile) {
+          setTotalFocus(profile.total_focus_minutes || 0)
+          setFriendCode(profile.friend_code || '')
+        } else {
+          const { data: p } = await supabase
+            .from('profiles')
+            .select('total_focus_minutes, friend_code')
+            .eq('id', user.id)
+            .maybeSingle()
+          if (p) {
+            setTotalFocus(p.total_focus_minutes || 0)
+            setFriendCode(p.friend_code || '')
+          }
+        }
+
         const sevenDaysAgo = new Date()
         sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
         
@@ -48,15 +67,6 @@ export default function ProfilePage() {
           .order('completed_at', { ascending: true })
           
         if (logs) setFocusLogs(logs)
-
-        // Lấy tổng thời gian tích lũy từ bảng profiles (tính từ trigger)
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('total_focus_minutes')
-          .eq('id', user.id)
-          .single()
-        
-        if (profile) setTotalFocus(profile.total_focus_minutes || 0)
       }
       setLoading(false)
     }
@@ -126,6 +136,13 @@ export default function ProfilePage() {
     const { error } = await supabase.auth.updateUser({
       data: { username: newUsername.trim() }
     })
+    if (!error) {
+      await supabase.from('profiles').upsert({
+        id: user.id,
+        username: newUsername.trim(),
+        updated_at: new Date().toISOString(),
+      })
+    }
     setUploading(false)
     if (error) {
       showToast('LỖI KHI CẬP NHẬT TÊN', 'error')
@@ -309,6 +326,9 @@ export default function ProfilePage() {
               </div>
             )}
           </div>
+
+          <FriendsPanel userId={user.id} friendCode={friendCode} onToast={showToast} />
+          <LeaderboardPanel userId={user.id} />
         </div>
       </div>
 

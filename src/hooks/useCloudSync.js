@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useStore } from '../store/useStore'
 import { createClient } from '../lib/supabase/client'
+import { ensureProfileRow } from '../lib/profileSync'
 
 export function useCloudSync() {
   const supabase = createClient()
@@ -28,6 +29,9 @@ export function useCloudSync() {
         isHydrated.current = true
         return // Không đăng nhập thì bỏ qua, dùng local storage thuần túy
       }
+
+      // Đồng bộ profile công khai (xếp hạng / kết bạn)
+      ensureProfileRow(user).catch(() => {})
 
       try {
         // 1. HYDRATION: Lấy dữ liệu từ Cloud đè xuống Local (ưu tiên Cloud khi đăng nhập)
@@ -68,7 +72,8 @@ export function useCloudSync() {
             noteContent: finalNotes,
             noteUpdatedAt: finalNoteTime,
             checklistItems: finalChecklist,
-            customBackgrounds: userData.custom_backgrounds || []
+            customBackgrounds: userData.custom_backgrounds || [],
+            customMusicTracks: userData.custom_music || [],
           })
         }
 
@@ -99,12 +104,13 @@ export function useCloudSync() {
         unsubscribe = useStore.subscribe((state, prevState) => {
           if (!isHydrated.current) return
 
-          // C. Debounce Sync cho Notes, Checklist & Custom Backgrounds
+          // C. Debounce Sync cho Notes, Checklist, Custom Backgrounds & Music
           const noteChanged = state.noteContent !== prevState.noteContent
           const checklistChanged = state.checklistItems !== prevState.checklistItems
           const bgChanged = state.customBackgrounds !== prevState.customBackgrounds
+          const musicChanged = state.customMusicTracks !== prevState.customMusicTracks
 
-          if (noteChanged || checklistChanged || bgChanged) {
+          if (noteChanged || checklistChanged || bgChanged || musicChanged) {
             isPendingSync.current = true
             if (syncTimeout.current) clearTimeout(syncTimeout.current)
             
@@ -119,7 +125,7 @@ export function useCloudSync() {
               const cloudTime = latestData?.notes_updated_at ? new Date(latestData.notes_updated_at).getTime() : 0;
               const localTime = state.noteUpdatedAt || 0;
 
-              if (cloudTime > localTime) {
+              if (cloudTime > localTime && noteChanged) {
                 const proceed = window.confirm("CẢNH BÁO XUNG ĐỘT: Dữ liệu Ghi chú trên Cloud vừa được cập nhật từ thiết bị khác và mới hơn dữ liệu hiện tại của bạn!\n\nNhấn OK để GHI ĐÈ (xóa dữ liệu Cloud).\nNhấn CANCEL để hủy đồng bộ lần này.");
                 if (!proceed) return;
               }
@@ -130,7 +136,8 @@ export function useCloudSync() {
                 notes: state.noteContent,
                 notes_updated_at: new Date(localTime || Date.now()).toISOString(),
                 checklist: state.checklistItems,
-                custom_backgrounds: state.customBackgrounds
+                custom_backgrounds: state.customBackgrounds,
+                custom_music: state.customMusicTracks,
               })
 
               isPendingSync.current = false
@@ -197,7 +204,8 @@ export function useBeforeUnloadSync(isPendingSync, sessionRef) {
           notes: state.noteContent,
           notes_updated_at: new Date(state.noteUpdatedAt || Date.now()).toISOString(),
           checklist: state.checklistItems,
-          custom_backgrounds: state.customBackgrounds
+          custom_backgrounds: state.customBackgrounds,
+          custom_music: state.customMusicTracks,
         };
 
         const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/user_data?on_conflict=user_id`;

@@ -193,8 +193,6 @@ export default function StudySpace() {
                 isRunning={timer.isRunning}
                 onToggle={timer.toggleTimer}
                 onReset={timer.resetTimer}
-                onSkip={timer.skipPhase}
-                isStopwatch={activeMethod.type === 'stopwatch'}
               />
             </>
           )}

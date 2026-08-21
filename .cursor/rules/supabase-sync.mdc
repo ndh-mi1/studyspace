@@ -1,0 +1,15 @@
+---
+description: Supabase, Zustand sync, and social/profile data patterns
+globs: src/hooks/**/*.{js,jsx},src/lib/**/*.{js,jsx},src/store/**/*.{js,jsx},src/components/Social/**/*.{js,jsx},src/app/profile/**/*.{js,jsx},supabase/**/*.sql
+alwaysApply: false
+---
+
+# Supabase & Sync
+
+- Clients: `src/lib/supabase/client.js` (browser), `server.js` (RSC), `middleware.js` (session).
+- Tables: `profiles`, `user_data`, `custom_methods`, `focus_logs`, `friendships`.
+- Cloud user payload in `user_data`: notes, checklist, `custom_backgrounds`, `custom_music` — debounce ~2s in `useCloudSync`.
+- Public display fields on `profiles`: username, avatar_url, friend_code, total_focus_minutes — use `ensureProfileRow` (`src/lib/profileSync.js`).
+- Friends: insert/update `friendships` by `friend_code` lookup; leaderboards order `total_focus_minutes`.
+- Storage bucket `backgrounds`; music under `{userId}/music/`. Enforce existing size/count limits in UI.
+- Migrations: append SQL under `supabase/migrations/`; document that the human must run it in SQL Editor. Do not assume columns exist without migration.

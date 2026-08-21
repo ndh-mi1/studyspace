@@ -1,0 +1,15 @@
+---
+description: Next.js App Router and space/timer feature conventions
+globs: src/app/**/*.{js,jsx},src/components/Timer/**/*.{js,jsx},src/hooks/useTimer.js,src/middleware.js
+alwaysApply: false
+---
+
+# App Router & Timer
+
+- Routes: `/` landing, `/login`, `/setup` wizard, `/space` main, `/profile` social/stats, `/auth/callback`.
+- Client pages that need sync: call `useCloudSync()` (space + profile).
+- Timer logic only in `useTimer` — work → break → longBreak; water reminder ~45m focus; log `focus_logs` on completed work (not stopwatch).
+- **No Skip control** on the timer (fair ranking).
+- Music player lives in `Toolbar` (default `data/sounds.js` + `customMusicTracks` from store).
+- Seamless video: `BackgroundLayer` dual-video crossfade — do not replace with naive `loop` alone.
+- Prefer `'use client'` only where needed; keep Supabase browser client off RSC server trees unless using `server.js`.

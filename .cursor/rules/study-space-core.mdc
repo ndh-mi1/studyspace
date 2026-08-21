@@ -1,0 +1,14 @@
+---
+description: Study Space core — stack, product, and agent defaults
+alwaysApply: true
+---
+
+# Study Space Core
+
+- Product: retro pixel focus app (Pomodoro, lo-fi, notes, friends/leaderboard). UI strings in **Vietnamese**.
+- Stack: Next.js **16** App Router, React **19**, JS/JSX, Tailwind 3, Zustand+persist, Supabase, Three.js only for PixelSnow.
+- Entry docs: `AGENTS.md`. Before Next APIs, read `node_modules/next/dist/docs/`.
+- Auth gate: middleware protects `/space` and `/profile` only.
+- State: extend `src/store/useStore.js` + sync via `src/hooks/useCloudSync.js` for cloud fields.
+- Design: reuse `.pixel-*` utilities and palette (`mint`, `charcoal`, `cream`, `ivory`) — no generic Inter/purple SaaS restyle.
+- Never reintroduce timer Skip. Schema changes need `supabase/migrations/*.sql` + user runs SQL in Supabase.

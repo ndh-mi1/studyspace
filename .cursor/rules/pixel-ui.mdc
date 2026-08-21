@@ -1,0 +1,15 @@
+---
+description: Pixel / retro UI conventions for Study Space components
+globs: src/components/**/*.{js,jsx},src/app/**/*.{js,jsx,css}
+alwaysApply: false
+---
+
+# Pixel UI
+
+- Fonts: `font-pixel` (VT323) for chrome/labels; avoid replacing with Inter for primary UI.
+- Surfaces: `.pixel-panel`, `.pixel-panel-dark`, `.pixel-window` (+ titlebar/body/dot), `.pixel-btn` / `-mint` / `-dark`.
+- Colors from Tailwind theme: `charcoal`, `surface`, `ivory`, `parchment`, `cream`, `mint`, `outline`.
+- Shadows: `shadow-pixel`, `shadow-pixel-sm`, `shadow-pixel-lg` — keep hard offset “OS window” look.
+- New overlays/popups: match toolbar windows (`*.exe` titlebars) and existing toast patterns on profile/space.
+- Motion: prefer existing animations (`animate-fade-up`, `animate-slide-up`); keep CRT overlay on `/space`.
+- Copy: Vietnamese, short, uppercase labels OK for retro chrome.

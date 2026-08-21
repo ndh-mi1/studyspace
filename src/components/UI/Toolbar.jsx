@@ -8,7 +8,6 @@ import MethodSelector from '../Timer/MethodSelector'
 import { sounds } from '../../data/sounds'
 import { useStore } from '../../store/useStore'
 import { createClient } from '../../lib/supabase/client'
-import { useRouter } from 'next/navigation'
 
 export default function Toolbar({
   activeBackgroundId,
@@ -36,15 +35,20 @@ export default function Toolbar({
   const setActiveMusicId = useStore(state => state.setActiveMusicId)
   const isMusicPlaying = useStore(state => state.isMusicPlaying)
   const setIsMusicPlaying = useStore(state => state.setIsMusicPlaying)
+  const customMusicTracks = useStore(state => state.customMusicTracks)
+  const addCustomMusicTrack = useStore(state => state.addCustomMusicTrack)
+  const deleteCustomMusicTrack = useStore(state => state.deleteCustomMusicTrack)
 
   // Audio element
   const audioRef = useRef(null)
-  const activeMusicTrack = sounds.find(s => s.id === activeMusicId) || sounds[0]
+  const allMusicTracks = [...sounds, ...(customMusicTracks || [])]
+  const activeMusicTrack = allMusicTracks.find(s => s.id === activeMusicId) || sounds[0]
   const supabase = createClient()
-  const router = useRouter()
   
   const [avatarUrl, setAvatarUrl] = useState(null)
   const [username, setUsername] = useState('')
+  const [musicUploading, setMusicUploading] = useState(false)
+  const [musicToast, setMusicToast] = useState(null)
 
   useEffect(() => {
     async function getUserData() {
@@ -64,6 +68,79 @@ export default function Toolbar({
   const handleLogout = async () => {
     await supabase.auth.signOut()
     window.location.href = '/login'
+  }
+
+  const showMusicToast = (message, type = 'success') => {
+    setMusicToast({ message, type })
+    setTimeout(() => setMusicToast(null), 2800)
+  }
+
+  const handleMusicUpload = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+      showMusicToast('CẦN ĐĂNG NHẬP ĐỂ TẢI NHẠC', 'error')
+      return
+    }
+
+    if ((customMusicTracks || []).length >= 5) {
+      showMusicToast('TỐI ĐA 5 BÀI NHẠC TÙY CHỈNH', 'error')
+      return
+    }
+
+    if (file.size > 12 * 1024 * 1024) {
+      showMusicToast('FILE QUÁ LỚN (TỐI ĐA 12MB)', 'error')
+      return
+    }
+
+    const okType = /audio\/(mpeg|mp3|wav|ogg|x-m4a|mp4|aac)/i.test(file.type) ||
+      /\.(mp3|wav|ogg|m4a|aac)$/i.test(file.name)
+    if (!okType) {
+      showMusicToast('CHỈ HỖ TRỢ MP3/WAV/OGG/M4A', 'error')
+      return
+    }
+
+    setMusicUploading(true)
+    const ext = file.name.split('.').pop() || 'mp3'
+    const filePath = `${user.id}/music/${Date.now()}.${ext}`
+
+    const { error: uploadError } = await supabase.storage
+      .from('backgrounds')
+      .upload(filePath, file)
+
+    if (uploadError) {
+      showMusicToast('LỖI UPLOAD: ' + uploadError.message, 'error')
+      setMusicUploading(false)
+      return
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from('backgrounds')
+      .getPublicUrl(filePath)
+
+    const track = {
+      id: `custom-music-${Date.now()}`,
+      name: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Nhạc của tôi',
+      icon: '🎵',
+      url: publicUrl,
+      filePath,
+    }
+
+    addCustomMusicTrack(track)
+    setActiveMusicId(track.id)
+    setIsMusicPlaying(true)
+    setMusicUploading(false)
+    showMusicToast('ĐÃ THÊM NHẠC NỀN!')
+  }
+
+  const handleDeleteMusic = async (track) => {
+    if (track.filePath) {
+      await supabase.storage.from('backgrounds').remove([track.filePath])
+    }
+    deleteCustomMusicTrack(track.id)
   }
 
   useEffect(() => {
@@ -130,13 +207,17 @@ export default function Toolbar({
     <>
       {/* Hidden audio element for music */}
       <audio
+        key={activeMusicTrack?.url || activeMusicId}
         ref={audioRef}
         src={activeMusicTrack.url}
         loop
         preload="auto"
         onLoadedMetadata={(e) => {
-          if (e.target.duration > 0 && e.target.currentTime === 0) {
+          if (e.target.duration > 0 && e.target.currentTime === 0 && !String(activeMusicId).startsWith('custom-music-')) {
             e.target.currentTime = Math.random() * e.target.duration;
+          }
+          if (isMusicPlaying) {
+            e.target.play().catch(() => setIsMusicPlaying(false))
           }
         }}
       />
@@ -329,7 +410,7 @@ export default function Toolbar({
                 </button>
 
                 {showMusic && (
-                  <div className="absolute bottom-full right-0 mb-2 w-56 animate-slide-up">
+                  <div className="absolute bottom-full right-0 mb-2 w-64 animate-slide-up">
                     <div className="pixel-window">
                       <div className="pixel-window-titlebar">
                         <span>music_player.exe</span>
@@ -346,34 +427,69 @@ export default function Toolbar({
                           >
                             {isMusicPlaying ? '⏸ TẠM DỪNG' : '▶ PHÁT NHẠC'}
                           </button>
+                          <label
+                            className={`pixel-btn pixel-btn-mint px-2 py-1 text-[10px] font-pixel cursor-pointer ${
+                              musicUploading || (customMusicTracks || []).length >= 5
+                                ? 'opacity-50 pointer-events-none'
+                                : ''
+                            }`}
+                          >
+                            {musicUploading ? '...' : '+ UP'}
+                            <input
+                              type="file"
+                              accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a"
+                              className="hidden"
+                              onChange={handleMusicUpload}
+                              disabled={musicUploading}
+                            />
+                          </label>
                         </div>
 
                         {/* Track list */}
-                        <div className="flex flex-col gap-1">
-                          {sounds.map(track => (
-                            <button
+                        <div className="flex flex-col gap-1 max-h-40 overflow-y-auto">
+                          {allMusicTracks.map(track => (
+                            <div
                               key={track.id}
-                              onClick={() => {
-                                setActiveMusicId(track.id)
-                                setIsMusicPlaying(true)
-                              }}
-                              className={`flex items-center gap-2 px-2 py-1.5 text-xs font-pixel rounded-sm transition-colors ${
-                                activeMusicId === track.id
-                                  ? 'bg-mint/20 text-charcoal'
-                                  : 'text-charcoal/70 hover:bg-outline/10'
+                              className={`flex items-center gap-1 px-1 py-0.5 rounded-sm ${
+                                activeMusicId === track.id ? 'bg-mint/20' : ''
                               }`}
                             >
-                              <span>{track.icon}</span>
-                              <span>{track.name}</span>
-                              {activeMusicId === track.id && isMusicPlaying && (
-                                <span className="ml-auto flex h-2 w-2 relative">
-                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-mint opacity-75" />
-                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-mint" />
-                                </span>
+                              <button
+                                onClick={() => {
+                                  setActiveMusicId(track.id)
+                                  setIsMusicPlaying(true)
+                                }}
+                                className={`flex-1 flex items-center gap-2 px-1 py-1 text-xs font-pixel text-left transition-colors ${
+                                  activeMusicId === track.id
+                                    ? 'text-charcoal'
+                                    : 'text-charcoal/70 hover:bg-outline/10'
+                                }`}
+                              >
+                                <span>{track.icon || '🎵'}</span>
+                                <span className="truncate">{track.name}</span>
+                                {activeMusicId === track.id && isMusicPlaying && (
+                                  <span className="ml-auto flex h-2 w-2 relative shrink-0">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-mint opacity-75" />
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-mint" />
+                                  </span>
+                                )}
+                              </button>
+                              {track.filePath && (
+                                <button
+                                  onClick={() => handleDeleteMusic(track)}
+                                  className="text-red-500 hover:text-red-700 text-sm px-1 shrink-0"
+                                  title="Xóa nhạc"
+                                >
+                                  ×
+                                </button>
                               )}
-                            </button>
+                            </div>
                           ))}
                         </div>
+
+                        <p className="text-[9px] text-charcoal/50 font-pixel leading-snug">
+                          Tối đa 5 bài · MP3/WAV/OGG · ≤12MB
+                        </p>
 
                         {/* Volume */}
                         <div className="flex flex-col gap-1 border-t border-charcoal/10 pt-2">
@@ -389,6 +505,12 @@ export default function Toolbar({
                             className="w-full accent-mint"
                           />
                         </div>
+
+                        {musicToast && (
+                          <p className={`text-[10px] font-pixel ${musicToast.type === 'error' ? 'text-red-600' : 'text-mint-dark'}`}>
+                            {musicToast.message}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>

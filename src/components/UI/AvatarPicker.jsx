@@ -41,20 +41,24 @@ export default function AvatarPicker({ forceOpen = false, onClose = null }) {
     if (!selectedAvatar) return
     setSaving(true)
     
-    // Lưu vào user_metadata của Supabase Auth (cách nhanh nhất cho profile đơn giản)
-    const { error } = await supabase.auth.updateUser({
+    const { data: { user }, error } = await supabase.auth.updateUser({
       data: { avatar_url: selectedAvatar }
     })
     
-    setSaving(false)
-    
-    if (!error) {
+    if (!error && user) {
+      await supabase.from('profiles').upsert({
+        id: user.id,
+        avatar_url: selectedAvatar,
+        username: user.user_metadata?.username || user.email?.split('@')[0] || 'learner',
+        updated_at: new Date().toISOString(),
+      })
       setIsOpen(false)
       if (onClose) onClose()
-      else window.location.reload() // Reload để các component khác nhận diện avatar mới (nếu cần)
+      else window.location.reload()
     } else {
-      alert("Lỗi khi lưu avatar: " + error.message)
+      alert("Lỗi khi lưu avatar: " + (error?.message || 'unknown'))
     }
+    setSaving(false)
   }
 
   return (

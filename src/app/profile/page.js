@@ -10,6 +10,7 @@ import AvatarPicker from '../../components/UI/AvatarPicker'
 import FriendsPanel from '../../components/Social/FriendsPanel'
 import LeaderboardPanel from '../../components/Social/LeaderboardPanel'
 import FocusHeatmap from '../../components/Social/FocusHeatmap'
+import SchemaHealthBanner from '../../components/Social/SchemaHealthBanner'
 import { ensureProfileRow } from '../../lib/profileSync'
 import { useCloudSync } from '../../hooks/useCloudSync'
 
@@ -217,6 +218,8 @@ export default function ProfilePage() {
           <span>&larr;</span> QUAY LẠI TRANG CHỦ
         </Link>
       </div>
+
+      <SchemaHealthBanner />
 
       <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
         

@@ -2,12 +2,40 @@ import { createClient } from './supabase/client'
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
+export const PUBLIC_PROFILE_COLUMNS =
+  'id, username, avatar_url, friend_code, total_focus_minutes'
+
 export function generateFriendCode(length = 6) {
   let code = ''
   for (let i = 0; i < length; i++) {
     code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]
   }
   return code
+}
+
+/**
+ * Đọc profile công khai: ưu tiên view public_profiles, fallback bảng profiles (cột public only).
+ */
+export async function fetchPublicProfiles(supabase, { columns, ids, orderBy, ascending, limit, eq } = {}) {
+  const cols = columns || PUBLIC_PROFILE_COLUMNS
+  const build = (table) => {
+    let q = supabase.from(table).select(cols)
+    if (ids?.length) q = q.in('id', ids)
+    if (eq) q = q.eq(eq.column, eq.value)
+    if (orderBy) q = q.order(orderBy, { ascending: ascending !== false })
+    if (limit) q = q.limit(limit)
+    return q
+  }
+
+  let { data, error } = await build('public_profiles')
+  if (
+    error &&
+    (error.code === 'PGRST205' ||
+      /could not find|schema cache|does not exist/i.test(error.message || ''))
+  ) {
+    ;({ data, error } = await build('profiles'))
+  }
+  return { data, error }
 }
 
 /** Đồng bộ username/avatar/friend_code lên bảng profiles (cần cho xếp hạng & kết bạn). */
@@ -23,7 +51,7 @@ export async function ensureProfileRow(user) {
 
   const { data: existing } = await supabase
     .from('profiles')
-    .select('id, friend_code, username, avatar_url, total_focus_minutes')
+    .select(PUBLIC_PROFILE_COLUMNS)
     .eq('id', user.id)
     .maybeSingle()
 
@@ -55,7 +83,7 @@ export async function ensureProfileRow(user) {
   const { data, error } = await supabase
     .from('profiles')
     .upsert(payload, { onConflict: 'id' })
-    .select('id, username, avatar_url, friend_code, total_focus_minutes')
+    .select(PUBLIC_PROFILE_COLUMNS)
     .single()
 
   if (error) {

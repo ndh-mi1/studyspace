@@ -20,6 +20,7 @@ export function useTimer(method) {
   const intervalRef = useRef(null);
   const sessionFocusTimeRef = useRef(0);
   const nextWaterReminderRef = useRef(45 * 60); // 45 phút
+  const stopwatchLoggedRef = useRef(false);
   const addFocusTime = useStore(state => state.addFocusTime);
   const uiSoundEnabled = useStore(state => state.uiSoundEnabled);
 
@@ -156,7 +157,58 @@ export function useTimer(method) {
     setCurrentRound(1);
     setTime(getInitialTime());
     targetTimeRef.current = null;
+    stopwatchLoggedRef.current = false;
   }, [getInitialTime]);
+
+  const MIN_STOPWATCH_MINUTES = 5;
+
+  const endStopwatchSession = useCallback(async () => {
+    if (method.type !== 'stopwatch') {
+      return { ok: false, reason: 'not_stopwatch' };
+    }
+    if (stopwatchLoggedRef.current) {
+      return { ok: false, reason: 'already_logged' };
+    }
+
+    const elapsed = time;
+    const minutes = Math.floor(elapsed / 60);
+    if (minutes < MIN_STOPWATCH_MINUTES) {
+      return { ok: false, reason: 'too_short', seconds: elapsed, minutes };
+    }
+
+    stopwatchLoggedRef.current = true;
+    setIsRunning(false);
+    targetTimeRef.current = null;
+
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { error } = await supabase.from('focus_logs').insert({
+          user_id: user.id,
+          duration_minutes: minutes,
+        });
+        if (error) {
+          stopwatchLoggedRef.current = false;
+          console.error('Stopwatch focus log:', error);
+          return { ok: false, reason: 'db_error', message: error.message };
+        }
+      }
+    } catch (e) {
+      stopwatchLoggedRef.current = false;
+      return { ok: false, reason: 'db_error', message: e?.message };
+    }
+
+    if (useStore.getState().uiSoundEnabled) {
+      playUiRoundClear();
+    }
+
+    setMode('work');
+    setCurrentRound(1);
+    setTime(0);
+    stopwatchLoggedRef.current = false;
+    return { ok: true, minutes };
+  }, [method.type, time]);
 
   useEffect(() => {
     resetTimer();
@@ -169,6 +221,7 @@ export function useTimer(method) {
     currentRound,
     toggleTimer,
     resetTimer,
+    endStopwatchSession,
     waterReminder,
     clearWaterReminder,
   };

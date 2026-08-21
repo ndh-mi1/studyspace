@@ -57,3 +57,26 @@ Protocol: `.agents/workflows/session-end-review.md` · Template: `.agents/templa
   2. Optional: toggle tắt tiếng UI trên toolbar
   3. S0 health check / plan-sync entry cho WebAudio
 - **Ghi chú agent:** User test tại http://localhost:3000
+
+---
+
+### Phiên: 2026-03-21 — Sprint 0 (T1–T3) + push S1
+
+- **Epic / task:** T1, T2, T3 (+ commit S1 trước đó)
+- **Commit:** (pending push S0)
+- **Kết quả:** `ship`
+- **AC:**
+  - [x] T1 SchemaHealthBanner + probe + no spam → `met`
+  - [x] T2 Deep Work nút Kết thúc ≥5p → focus_logs → `met`
+  - [x] T3 public_profiles view + fetchPublicProfiles fallback → `met`
+- **Đã làm:**
+  - supabaseHealth, SchemaHealthBanner, migration public_profiles
+  - endStopwatchSession + TimerControls
+  - Friends/Leaderboard dùng cột public only
+- **Không làm / cắt scope:**
+  - T4 PWA (Sprint 4)
+- **Lệch plan?** `no` (làm đúng khuyến nghị nút Kết thúc thay vì hijack pause)
+- **Nợ phiên sau:**
+  1. User chạy `20260321_public_profiles_view.sql` trên Supabase
+  2. Sprint 2 (F1/F2/F5) khi sẵn sàng
+- **Ghi chú agent:** S1 đã push `c94f5ff` trước phiên này.

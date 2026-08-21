@@ -469,9 +469,9 @@ F7 + T4 ────────────────────────
 
 | ID | Trạng thái | Commit / ghi chú |
 |----|------------|------------------|
-| T1 | pending | |
-| T2 | pending | |
-| T3 | pending | |
+| T1 | done | SchemaHealthBanner |
+| T2 | done | Stopwatch Kết thúc ≥5p |
+| T3 | done | public_profiles view + fetchPublicProfiles |
 | T4 | pending | |
 | U1 | done | Sprint 1 — SpaceTips |
 | U2 | done | Sprint 1 — progress/eq/titlebar |

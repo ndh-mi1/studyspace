@@ -30,6 +30,8 @@ export default function StudySpace() {
   const [mounted, setMounted] = useState(false)
   const [isMinimized, setIsMinimized] = useState(false)
   const [showLoading, setShowLoading] = useState(true)
+  const [spaceToast, setSpaceToast] = useState(null)
+  const [endingSession, setEndingSession] = useState(false)
 
   // Drag state
   const [position, setPosition] = useState({ x: 0, y: 0 })
@@ -41,6 +43,24 @@ export default function StudySpace() {
   const activeMethod = allMethods.find(m => m.id === activeMethodId) || defaultMethods[0]
 
   const timer = useTimer(activeMethod)
+
+  const showSpaceToast = (message, type = 'success') => {
+    setSpaceToast({ message, type })
+    setTimeout(() => setSpaceToast(null), 3200)
+  }
+
+  const handleEndStopwatch = async () => {
+    setEndingSession(true)
+    const result = await timer.endStopwatchSession()
+    setEndingSession(false)
+    if (result.ok) {
+      showSpaceToast(`ĐÃ GHI ${result.minutes} PHÚT DEEP WORK!`)
+    } else if (result.reason === 'too_short') {
+      showSpaceToast('PHIÊN QUÁ NGẮN — CẦN ≥5 PHÚT ĐỂ GHI ĐIỂM', 'error')
+    } else if (result.reason === 'db_error') {
+      showSpaceToast('LỖI LƯU FOCUS LOG', 'error')
+    }
+  }
 
   useEffect(() => {
     setMounted(true)
@@ -194,9 +214,20 @@ export default function StudySpace() {
                 isRunning={timer.isRunning}
                 onToggle={timer.toggleTimer}
                 onReset={timer.resetTimer}
+                isStopwatch={activeMethod.type === 'stopwatch'}
+                onEndSession={handleEndStopwatch}
+                endingSession={endingSession}
               />
             </>
           )}
+        </div>
+      )}
+
+      {spaceToast && (
+        <div className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pixel-panel-dark px-5 py-3 border-2 text-xs tracking-wider font-pixel animate-fade-up ${
+          spaceToast.type === 'error' ? 'border-red-500 text-red-400' : 'border-mint text-mint'
+        }`}>
+          {spaceToast.message}
         </div>
       )}
 

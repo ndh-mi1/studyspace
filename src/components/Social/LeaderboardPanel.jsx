@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '../../lib/supabase/client'
-import { formatFocusMinutes } from '../../lib/profileSync'
+import {
+  formatFocusMinutes,
+  fetchPublicProfiles,
+} from '../../lib/profileSync'
 import EmptyPixel from '../UI/EmptyPixel'
 
 const MEDAL = [
@@ -13,7 +16,7 @@ const MEDAL = [
 
 export default function LeaderboardPanel({ userId, onGoFriends }) {
   const supabase = createClient()
-  const [tab, setTab] = useState('friends') // 'friends' | 'global'
+  const [tab, setTab] = useState('friends')
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [myRank, setMyRank] = useState(null)
@@ -24,11 +27,12 @@ export default function LeaderboardPanel({ userId, onGoFriends }) {
     setLoading(true)
 
     if (tab === 'global') {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, username, avatar_url, total_focus_minutes')
-        .order('total_focus_minutes', { ascending: false })
-        .limit(50)
+      const { data, error } = await fetchPublicProfiles(supabase, {
+        columns: 'id, username, avatar_url, total_focus_minutes',
+        orderBy: 'total_focus_minutes',
+        ascending: false,
+        limit: 50,
+      })
 
       if (error) {
         console.error(error)
@@ -43,17 +47,26 @@ export default function LeaderboardPanel({ userId, onGoFriends }) {
       setMyRank(idx >= 0 ? idx + 1 : null)
 
       if (idx < 0) {
-        const { data: me } = await supabase
-          .from('profiles')
-          .select('id, username, avatar_url, total_focus_minutes')
-          .eq('id', userId)
-          .maybeSingle()
+        const { data: meRows } = await fetchPublicProfiles(supabase, {
+          columns: 'id, username, avatar_url, total_focus_minutes',
+          ids: [userId],
+        })
+        const me = meRows?.[0]
         if (me) {
           const { count } = await supabase
-            .from('profiles')
+            .from('public_profiles')
             .select('id', { count: 'exact', head: true })
             .gt('total_focus_minutes', me.total_focus_minutes || 0)
-          setMyRank((count || 0) + 1)
+
+          if (count == null) {
+            const fallback = await supabase
+              .from('profiles')
+              .select('id', { count: 'exact', head: true })
+              .gt('total_focus_minutes', me.total_focus_minutes || 0)
+            setMyRank((fallback.count || 0) + 1)
+          } else {
+            setMyRank(count + 1)
+          }
         }
       }
     } else {
@@ -69,11 +82,12 @@ export default function LeaderboardPanel({ userId, onGoFriends }) {
       setFriendCount(friendIds.length)
       const ids = [...new Set([userId, ...friendIds])]
 
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, username, avatar_url, total_focus_minutes')
-        .in('id', ids)
-        .order('total_focus_minutes', { ascending: false })
+      const { data, error } = await fetchPublicProfiles(supabase, {
+        columns: 'id, username, avatar_url, total_focus_minutes',
+        ids,
+        orderBy: 'total_focus_minutes',
+        ascending: false,
+      })
 
       if (error) {
         console.error(error)
@@ -189,7 +203,7 @@ export default function LeaderboardPanel({ userId, onGoFriends }) {
       )}
 
       <p className="text-[9px] text-gray-500 mt-3 leading-relaxed font-pixel">
-        Điểm = tổng phút tập trung đã hoàn thành (không skip). Hoàn thành phiên Pomodoro để leo hạng.
+        Điểm = tổng phút tập trung đã hoàn thành (không skip). Deep Work: bấm Kết thúc phiên (≥5p).
       </p>
     </div>
   )

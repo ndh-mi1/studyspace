@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '../../lib/supabase/client'
-import { formatFocusMinutes } from '../../lib/profileSync'
+import { formatFocusMinutes, fetchPublicProfiles, PUBLIC_PROFILE_COLUMNS } from '../../lib/profileSync'
 import EmptyPixel from '../UI/EmptyPixel'
 
 function describeSupabaseError(error) {
@@ -64,10 +64,10 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
 
     let profileMap = {}
     if (otherIds.length > 0) {
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('id, username, avatar_url, friend_code, total_focus_minutes')
-        .in('id', [...new Set(otherIds)])
+      const { data: profiles } = await fetchPublicProfiles(supabase, {
+        ids: [...new Set(otherIds)],
+        columns: PUBLIC_PROFILE_COLUMNS,
+      })
 
       ;(profiles || []).forEach((p) => {
         profileMap[p.id] = p
@@ -109,13 +109,13 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
     }
 
     setBusy(true)
-    const { data: target, error: findErr } = await supabase
-      .from('profiles')
-      .select('id, username')
-      .eq('friend_code', code)
-      .maybeSingle()
+    const { data: target, error: findErr } = await fetchPublicProfiles(supabase, {
+      columns: 'id, username',
+      eq: { column: 'friend_code', value: code },
+    })
+    const targetRow = Array.isArray(target) ? target[0] : target
 
-    if (findErr || !target) {
+    if (findErr || !targetRow) {
       onToast?.('KHÔNG TÌM THẤY MÃ BẠN BÈ', 'error')
       setBusy(false)
       return
@@ -125,7 +125,7 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
       .from('friendships')
       .select('id, status, requester_id, addressee_id')
       .or(
-        `and(requester_id.eq.${userId},addressee_id.eq.${target.id}),and(requester_id.eq.${target.id},addressee_id.eq.${userId})`
+        `and(requester_id.eq.${userId},addressee_id.eq.${targetRow.id}),and(requester_id.eq.${targetRow.id},addressee_id.eq.${userId})`
       )
       .maybeSingle()
 
@@ -139,7 +139,7 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
 
     const { error } = await supabase.from('friendships').insert({
       requester_id: userId,
-      addressee_id: target.id,
+      addressee_id: targetRow.id,
       status: 'pending',
     })
 
@@ -150,7 +150,7 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
     }
 
     setCodeInput('')
-    onToast?.(`ĐÃ GỬI LỜI MỜI TỚI ${target.username || 'bạn'}`)
+    onToast?.(`ĐÃ GỬI LỜI MỜI TỚI ${targetRow.username || 'bạn'}`)
     load()
   }
 

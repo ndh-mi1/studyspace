@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useStore } from '../store/useStore';
 import { createClient } from '../lib/supabase/client';
 import { playUiTick, playUiRoundClear, playUiPhaseEnd } from '../lib/uiSounds';
+import { refreshStreakAndBadges } from '../lib/streaks';
 
 export function useTimer(method) {
   const [isRunning, setIsRunning] = useState(false);
@@ -22,6 +23,7 @@ export function useTimer(method) {
   const nextWaterReminderRef = useRef(45 * 60); // 45 phút
   const stopwatchLoggedRef = useRef(false);
   const addFocusTime = useStore(state => state.addFocusTime);
+  const incrementTodayPomodoro = useStore(state => state.incrementTodayPomodoro);
   const uiSoundEnabled = useStore(state => state.uiSoundEnabled);
 
   const clearWaterReminder = useCallback(() => setWaterReminder(false), []);
@@ -46,6 +48,7 @@ export function useTimer(method) {
       }
 
       if (method.type !== 'stopwatch') {
+        incrementTodayPomodoro();
         const supabase = createClient();
         supabase.auth.getUser().then(({ data: { user } }) => {
           if (user) {
@@ -55,6 +58,8 @@ export function useTimer(method) {
             }).then((res) => {
               if (res.error) {
                 console.error("Lỗi ghi log học tập:", res.error);
+              } else {
+                refreshStreakAndBadges(supabase, user.id).catch(() => {});
               }
             }).catch(err => {
               console.error("Lỗi Promise ghi log:", err);
@@ -82,7 +87,7 @@ export function useTimer(method) {
     }
     setIsRunning(false);
     targetTimeRef.current = null;
-  }, [mode, currentRound, method, playNotification]);
+  }, [mode, currentRound, method, playNotification, incrementTodayPomodoro]);
 
   const tick = useCallback(() => {
     const now = Date.now();
@@ -193,6 +198,7 @@ export function useTimer(method) {
           console.error('Stopwatch focus log:', error);
           return { ok: false, reason: 'db_error', message: error.message };
         }
+        refreshStreakAndBadges(supabase, user.id).catch(() => {});
       }
     } catch (e) {
       stopwatchLoggedRef.current = false;

@@ -11,7 +11,7 @@ function describeSupabaseError(error) {
   return `${code}${error.message || 'unknown'}`
 }
 
-export default function FriendsPanel({ userId, friendCode, onToast }) {
+export default function FriendsPanel({ userId, friendCode, currentAvatar, onToast }) {
   const supabase = createClient()
   const [codeInput, setCodeInput] = useState('')
   const [friends, setFriends] = useState([])
@@ -295,7 +295,7 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
       <p className="text-xs text-gray-400 mb-2 tracking-wider">DANH SÁCH ({friends.length})</p>
       {friends.length === 0 ? (
         <EmptyPixel
-          imageSrc="/avatars/cat.png"
+          imageSrc={currentAvatar || '/avatars/cat.png'}
           title="CHƯA CÓ BẠN BÈ"
           body="Sao chép mã của bạn rồi gửi cho bạn học — hoặc nhập mã của họ phía trên."
           actionLabel="SAO CHÉP MÃ CỦA TÔI"

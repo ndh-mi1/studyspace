@@ -478,10 +478,10 @@ F7 + T4 ────────────────────────
 | U3 | done | Sprint 1 — uiSounds WebAudio |
 | U4 | done | Sprint 1 — medals + FocusHeatmap |
 | U5 | done | Sprint 1 — EmptyPixel CTAs |
-| F1 | pending | |
-| F2 | pending | |
+| F1 | done | Sprint 2 — week/month/all |
+| F2 | done | Sprint 2 — streak & badges |
 | F3 | pending | |
 | F4 | pending | |
-| F5 | pending | |
+| F5 | done | Sprint 2 — daily pomodoro goal |
 | F6 | pending | |
 | F7 | pending | |

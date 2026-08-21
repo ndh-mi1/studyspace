@@ -111,6 +111,27 @@ export const useStore = create(
         return get().dailyFocusTime[key] || 0;
       },
 
+      // ── Daily Pomodoro goal (F5) ───────────────────────────────────────
+      dailyPomodoroGoal: 4,
+      setDailyPomodoroGoal: (n) => set({
+        dailyPomodoroGoal: Math.max(1, Math.min(20, parseInt(n, 10) || 4)),
+      }),
+      // { 'YYYY-MM-DD': count }
+      dailyPomodoroCount: {},
+      incrementTodayPomodoro: () => {
+        const key = todayKey();
+        set((state) => ({
+          dailyPomodoroCount: {
+            ...state.dailyPomodoroCount,
+            [key]: (state.dailyPomodoroCount[key] || 0) + 1,
+          },
+        }));
+      },
+      getTodayPomodoroCount: () => {
+        const key = todayKey();
+        return get().dailyPomodoroCount[key] || 0;
+      },
+
       // ── UX / onboarding ────────────────────────────────────────────────
       hasSeenSpaceTips: false,
       setHasSeenSpaceTips: (v) => set({ hasSeenSpaceTips: !!v }),
@@ -127,13 +148,14 @@ export const useStore = create(
         bgVolume: state.bgVolume,
         musicVolume: state.musicVolume,
         activeMusicId: state.activeMusicId,
-        // isMusicPlaying KHÔNG persist — trình duyệt block autoplay khi reload
         activeMethodId: state.activeMethodId,
         isTimerVisible: state.isTimerVisible,
         customMethods: state.customMethods,
         customBackgrounds: state.customBackgrounds,
         customMusicTracks: state.customMusicTracks,
         dailyFocusTime: state.dailyFocusTime,
+        dailyPomodoroGoal: state.dailyPomodoroGoal,
+        dailyPomodoroCount: state.dailyPomodoroCount,
         hasSeenSpaceTips: state.hasSeenSpaceTips,
         uiSoundEnabled: state.uiSoundEnabled,
       }),

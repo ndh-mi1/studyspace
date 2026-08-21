@@ -11,7 +11,9 @@ import FriendsPanel from '../../components/Social/FriendsPanel'
 import LeaderboardPanel from '../../components/Social/LeaderboardPanel'
 import FocusHeatmap from '../../components/Social/FocusHeatmap'
 import SchemaHealthBanner from '../../components/Social/SchemaHealthBanner'
+import StreakBadgePanel from '../../components/Social/StreakBadgePanel'
 import { ensureProfileRow } from '../../lib/profileSync'
+import { refreshStreakAndBadges } from '../../lib/streaks'
 import { useCloudSync } from '../../hooks/useCloudSync'
 
 export default function ProfilePage() {
@@ -27,6 +29,12 @@ export default function ProfilePage() {
   const [friendCode, setFriendCode] = useState('')
   const [uploading, setUploading] = useState(false)
   const [toast, setToast] = useState(null)
+  const [profileVersion, setProfileVersion] = useState(0)
+  const [streakInfo, setStreakInfo] = useState({
+    currentStreak: 0,
+    bestStreak: 0,
+    badges: [],
+  })
   const friendsSectionRef = useRef(null)
   
   const showToast = useCallback((message, type = 'success') => {
@@ -41,6 +49,9 @@ export default function ProfilePage() {
   const customBackgrounds = useStore(state => state.customBackgrounds)
   const addCustomBackground = useStore(state => state.addCustomBackground)
   const deleteCustomBackground = useStore(state => state.deleteCustomBackground)
+  const dailyPomodoroGoal = useStore(state => state.dailyPomodoroGoal)
+  const setDailyPomodoroGoal = useStore(state => state.setDailyPomodoroGoal)
+  const getTodayPomodoroCount = useStore(state => state.getTodayPomodoroCount)
 
   useEffect(() => {
     async function loadProfile() {
@@ -63,14 +74,31 @@ export default function ProfilePage() {
           }
         }
 
-        const sevenDaysAgo = new Date()
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+        const { count: friendCount } = await supabase
+          .from('friendships')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'accepted')
+          .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`)
+
+        const streak = await refreshStreakAndBadges(supabase, user.id, {
+          friendCount: friendCount || 0,
+        })
+        if (streak) {
+          setStreakInfo({
+            currentStreak: streak.currentStreak || 0,
+            bestStreak: streak.bestStreak || 0,
+            badges: streak.badges || [],
+          })
+        }
+
+        const ninetyDaysAgo = new Date()
+        ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90)
         
         const { data: logs } = await supabase
           .from('focus_logs')
           .select('duration_minutes, completed_at')
           .eq('user_id', user.id)
-          .gte('completed_at', sevenDaysAgo.toISOString())
+          .gte('completed_at', ninetyDaysAgo.toISOString())
           .order('completed_at', { ascending: true })
           
         if (logs) setFocusLogs(logs)
@@ -147,6 +175,7 @@ export default function ProfilePage() {
       await supabase.from('profiles').upsert({
         id: user.id,
         username: newUsername.trim(),
+        avatar_url: user.user_metadata?.avatar_url || '/avatars/hust_boy.png',
         updated_at: new Date().toISOString(),
       })
     }
@@ -163,8 +192,19 @@ export default function ProfilePage() {
     }
   }
 
-  // Tổng thời gian không cần tự cộng dồn nữa vì đã lấy từ DB
   const avatarUrl = user?.user_metadata?.avatar_url || '/avatars/hust_boy.png'
+
+  const handleAvatarSaved = (newUrl, updatedUser) => {
+    setUser((prev) => ({
+      ...(updatedUser || prev),
+      user_metadata: {
+        ...(updatedUser || prev)?.user_metadata,
+        avatar_url: newUrl,
+      },
+    }))
+    setProfileVersion((v) => v + 1)
+    showToast('ĐÃ ĐỔI AVATAR — ĐỒNG BỘ XẾP HẠNG!')
+  }
 
   if (loading) {
     return <div className="min-h-screen bg-gray-900 flex justify-center items-center font-pixel text-mint">ĐANG TẢI...</div>
@@ -226,7 +266,7 @@ export default function ProfilePage() {
         {/* CARD PROFILE */}
         <div className="pixel-panel p-6 flex flex-col items-center bg-black/40 backdrop-blur-md">
           <div className="w-32 h-32 pixelated border-4 border-mint/50 relative mb-4">
-            <Image src={avatarUrl} alt="Avatar" fill className="object-cover" />
+            <Image key={avatarUrl} src={avatarUrl} alt="Avatar" fill className="object-cover" />
           </div>
           <button 
             onClick={() => setShowAvatarPicker(true)}
@@ -262,9 +302,27 @@ export default function ProfilePage() {
             </div>
           )}
           
-          <div className="w-full border-t border-outline/50 pt-4">
-            <p className="text-xs text-gray-400 mb-1">TỔNG TẬP TRUNG (TOÀN THỜI GIAN)</p>
-            <p className="text-2xl text-mint">{totalFocus} PHÚT</p>
+          <div className="w-full border-t border-outline/50 pt-4 space-y-4">
+            <div>
+              <p className="text-xs text-gray-400 mb-1">TỔNG TẬP TRUNG (TOÀN THỜI GIAN)</p>
+              <p className="text-2xl text-mint">{totalFocus} PHÚT</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-400 mb-2">MỤC TIÊU POMODORO / NGÀY</p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={dailyPomodoroGoal}
+                  onChange={(e) => setDailyPomodoroGoal(e.target.value)}
+                  className="pixel-input text-sm !font-pixel w-20 text-center"
+                />
+                <span className="text-[10px] text-mint font-pixel">
+                  Hôm nay: {getTodayPomodoroCount()}/{dailyPomodoroGoal}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -338,10 +396,27 @@ export default function ProfilePage() {
 
           <FocusHeatmap focusLogs={focusLogs} />
 
+          <StreakBadgePanel
+            currentStreak={streakInfo.currentStreak}
+            bestStreak={streakInfo.bestStreak}
+            badges={streakInfo.badges}
+          />
+
           <div ref={friendsSectionRef}>
-            <FriendsPanel userId={user.id} friendCode={friendCode} onToast={showToast} />
+            <FriendsPanel
+              key={`friends-${profileVersion}`}
+              userId={user.id}
+              friendCode={friendCode}
+              currentAvatar={avatarUrl}
+              onToast={showToast}
+            />
           </div>
-          <LeaderboardPanel userId={user.id} onGoFriends={scrollToFriends} />
+          <LeaderboardPanel
+            key={`lb-${profileVersion}`}
+            userId={user.id}
+            currentAvatar={avatarUrl}
+            onGoFriends={scrollToFriends}
+          />
         </div>
       </div>
 
@@ -354,7 +429,11 @@ export default function ProfilePage() {
 
       {/* AVATAR PICKER */}
       {showAvatarPicker && (
-        <AvatarPicker forceOpen={true} onClose={() => setShowAvatarPicker(false)} />
+        <AvatarPicker
+          forceOpen={true}
+          onClose={() => setShowAvatarPicker(false)}
+          onSaved={handleAvatarSaved}
+        />
       )}
     </div>
   )

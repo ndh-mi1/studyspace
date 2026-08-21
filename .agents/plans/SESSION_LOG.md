@@ -80,3 +80,19 @@ Protocol: `.agents/workflows/session-end-review.md` · Template: `.agents/templa
   1. User chạy `20260321_public_profiles_view.sql` trên Supabase
   2. Sprint 2 (F1/F2/F5) khi sẵn sàng
 - **Ghi chú agent:** S1 đã push `c94f5ff` trước phiên này.
+
+---
+
+### Phiên: 2026-03-21 — Sprint 2 (F1/F2/F5) + avatar sync fix
+
+- **Epic / task:** F1, F2, F5 (+ fix avatar sync)
+- **Commit:** pending
+- **Kết quả:** `ship`
+- **AC:**
+  - [x] F1 period week/month/all + RPC/fallback → `met`
+  - [x] F2 streak/badges panel + refresh sau log → `met`
+  - [x] F5 daily goal trên timer + profile → `met`
+- **Lệch plan?** `no`
+- **Nợ phiên sau:**
+  1. User chạy `20260321_sprint2_leaderboard_streak.sql`
+  2. Sprint 3 khi sẵn sàng

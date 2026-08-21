@@ -3,7 +3,7 @@ import { createClient } from './supabase/client'
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 export const PUBLIC_PROFILE_COLUMNS =
-  'id, username, avatar_url, friend_code, total_focus_minutes'
+  'id, username, avatar_url, friend_code, total_focus_minutes, current_streak, best_streak, badges'
 
 export function generateFriendCode(length = 6) {
   let code = ''

@@ -96,3 +96,13 @@ Protocol: `.agents/workflows/session-end-review.md` · Template: `.agents/templa
 - **Nợ phiên sau:**
   1. User chạy `20260321_sprint2_leaderboard_streak.sql`
   2. Sprint 3 khi sẵn sàng
+
+---
+
+### Phiên: 2026-03-21 — Mở rộng huy hiệu đa dạng
+
+- **Epic / task:** F2 enhancement
+- **Commit:** pending
+- **Kết quả:** `ship`
+- **Đã làm:** 23 badges / 6 nhóm + rarity UI; stats early/late/weekend/deep/day
+- **Lệch plan?** `scope-add` — mở rộng BADGE_DEFS so với 5 badge gốc

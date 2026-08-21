@@ -1,6 +1,6 @@
 'use client'
 
-import { BADGE_DEFS } from '../../lib/streaks'
+import { BADGE_DEFS, BADGE_CATEGORIES, RARITY_STYLE } from '../../lib/streaks'
 
 export default function StreakBadgePanel({
   currentStreak = 0,
@@ -8,10 +8,16 @@ export default function StreakBadgePanel({
   badges = [],
 }) {
   const owned = new Set((badges || []).map((b) => (typeof b === 'string' ? b : b.id)))
+  const unlockedCount = BADGE_DEFS.filter((b) => owned.has(b.id)).length
 
   return (
     <div className="pixel-panel p-6 bg-black/40 backdrop-blur-md">
-      <h3 className="text-lg text-mint tracking-wider mb-4">STREAK & BADGE</h3>
+      <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
+        <h3 className="text-lg text-mint tracking-wider">STREAK & HUY HIỆU</h3>
+        <span className="font-pixel text-[10px] text-ivory/50 tracking-wider">
+          {unlockedCount}/{BADGE_DEFS.length} MỞ KHÓA
+        </span>
+      </div>
 
       <div className="grid grid-cols-2 gap-3 mb-6">
         <div className="border-2 border-outline p-3 bg-black/30">
@@ -24,30 +30,60 @@ export default function StreakBadgePanel({
         </div>
       </div>
 
-      <p className="text-[10px] text-gray-400 font-pixel tracking-wider mb-3">HUY HIỆU</p>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        {BADGE_DEFS.map((b) => {
-          const unlocked = owned.has(b.id)
+      <div className="space-y-5">
+        {BADGE_CATEGORIES.map((cat) => {
+          const items = BADGE_DEFS.filter((b) => b.category === cat.id)
+          if (items.length === 0) return null
+          const catUnlocked = items.filter((b) => owned.has(b.id)).length
           return (
-            <div
-              key={b.id}
-              className={`border-2 p-2 ${
-                unlocked
-                  ? 'border-mint/60 bg-mint/10'
-                  : 'border-outline/40 bg-black/20 opacity-45'
-              }`}
-              title={b.desc}
-            >
-              <p className={`text-[10px] font-pixel tracking-wider ${unlocked ? 'text-mint' : 'text-gray-500'}`}>
-                {unlocked ? '★' : '·'} {b.label}
-              </p>
-              <p className="text-[8px] text-gray-500 font-pixel mt-1 leading-snug">{b.desc}</p>
+            <div key={cat.id}>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-[10px] text-gray-400 font-pixel tracking-widest">{cat.label}</p>
+                <span className="text-[9px] font-pixel text-ivory/40">
+                  {catUnlocked}/{items.length}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {items.map((b) => {
+                  const unlocked = owned.has(b.id)
+                  const rarity = RARITY_STYLE[b.rarity] || RARITY_STYLE.common
+                  return (
+                    <div
+                      key={b.id}
+                      className={`border-2 p-2 flex flex-col gap-1 min-h-[88px] transition-opacity ${
+                        unlocked
+                          ? `${rarity.border} bg-black/40`
+                          : 'border-outline/30 bg-black/20 opacity-40'
+                      }`}
+                      title={`${b.desc} · ${rarity.tag}`}
+                    >
+                      <div className="flex items-start justify-between gap-1">
+                        <span
+                          className={`w-8 h-8 flex items-center justify-center border-2 border-outline font-pixel text-sm ${
+                            unlocked ? `${rarity.glow} bg-black/50` : 'text-gray-600 bg-black/30'
+                          }`}
+                        >
+                          {b.glyph}
+                        </span>
+                        <span className={`text-[7px] font-pixel tracking-wider ${unlocked ? rarity.glow : 'text-gray-600'}`}>
+                          {rarity.tag}
+                        </span>
+                      </div>
+                      <p className={`text-[10px] font-pixel tracking-wide leading-tight ${unlocked ? 'text-mint' : 'text-gray-500'}`}>
+                        {unlocked ? '★ ' : ''}{b.label}
+                      </p>
+                      <p className="text-[8px] text-gray-500 font-pixel leading-snug flex-1">{b.desc}</p>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
           )
         })}
       </div>
-      <p className="text-[9px] text-gray-500 mt-3 font-pixel leading-relaxed">
-        Streak theo ngày có ≥1 phiên (timezone VN). Deep Work ≥5p cũng tính.
+
+      <p className="text-[9px] text-gray-500 mt-4 font-pixel leading-relaxed">
+        Streak theo ngày có ≥1 phiên (timezone VN). Deep Work ≥5p cũng tính. Huy hiệu tự mở khi đủ điều kiện.
       </p>
     </div>
   )

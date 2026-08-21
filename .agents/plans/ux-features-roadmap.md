@@ -472,16 +472,16 @@ F7 + T4 ────────────────────────
 | T1 | done | SchemaHealthBanner |
 | T2 | done | Stopwatch Kết thúc ≥5p |
 | T3 | done | public_profiles view + fetchPublicProfiles |
-| T4 | done | Sprint 4 — PWA manifest + icons |
+| T4 | done | `bc2e537` — PWA manifest + icons |
 | U1 | done | Sprint 1 — SpaceTips |
 | U2 | done | Sprint 1 — progress/eq/titlebar |
 | U3 | done | Sprint 1 — uiSounds WebAudio |
 | U4 | done | Sprint 1 — medals + FocusHeatmap |
 | U5 | done | Sprint 1 — EmptyPixel CTAs |
 | F1 | done | Sprint 2 — week/month/all |
-| F2 | done | Sprint 2 — streak & badges |
-| F3 | done | Sprint 3 — presence |
-| F4 | done | Sprint 3 — playlists |
+| F2 | done | Sprint 2 — streak & badges (+ rarity icon glow `bc2e537`) |
+| F3 | done | `9dea681` — presence |
+| F4 | done | `9dea681` — playlists |
 | F5 | done | Sprint 2 — daily pomodoro goal |
-| F6 | done | Sprint 3 — share week card (+ polish preview) |
-| F7 | done | Sprint 4 — mobile safe-area / touch |
+| F6 | done | `9dea681` + polish `bc2e537` |
+| F7 | done | `bc2e537` — mobile safe-area / touch |

@@ -112,7 +112,7 @@ Protocol: `.agents/workflows/session-end-review.md` · Template: `.agents/templa
 ### Phiên: 2026-03-21 — Sprint 3 (F3/F4/F6)
 
 - **Epic / task:** F3, F4, F6
-- **Commit:** pending
+- **Commit:** `9dea681`
 - **Kết quả:** `ship`
 - **AC:**
   - [x] F3 presence bạn bè online/focus trên /space + profile → `met`
@@ -121,20 +121,34 @@ Protocol: `.agents/workflows/session-end-review.md` · Template: `.agents/templa
 - **Nợ phiên sau:**
   1. User chạy `20260321_sprint3_playlists.sql`
   2. Bật Realtime trên project Supabase nếu presence không hiện
-  3. Sprint 4 (mobile + PWA)
 
 ---
 
-### Phiên: 2026-08-21 — Share polish + badge glow + Sprint 4
+### Phiên: 2026-08-21 — Share polish + badge glow + Sprint 4 (kết phiên)
 
-- **Epic / task:** F6 polish, F2 badge UI, F7, T4
-- **Commit:** pending
+- **Epic / task:** F6 polish, F2 badge UI (NHỊP SỐNG), F7, T4
+- **Commit:** `bc2e537` (đã push `origin/main`)
 - **Kết quả:** `ship`
 - **AC:**
   - [x] ShareWeekCard preview pixel đẹp hơn → `met`
   - [x] NHỊP SỐNG / Chim sớm icon sáng cùng rarity → `met`
   - [x] F7 safe-area + touch ≥44px + timer mobile → `met`
-  - [x] T4 manifest + icons 192/512 → `met`
+  - [x] T4 manifest + icons 192/512 + apple web app → `met`
+- **Đã làm:**
+  - Làm mới UI/PNG card tuần (preview live, avatar, streak chip)
+  - RARITY_STYLE thêm `iconBox`/`iconFilter`; glyph Chim sớm `☀︎`
+  - Toolbar `pb-safe`, nút 44px, popup max-height; timer mobile nâng cao; profile overflow-x
+  - PWA: `public/manifest.webmanifest`, `icons/icon-192.png`, `icon-512.png`, metadata layout
+- **Không làm / cắt scope:**
+  - Service worker cache shell (optional T4 — tránh rủi ro auth cookies)
+- **Lệch plan?** `no` (F6 polish + badge UI là follow-up AC UX, không đổi AC epic)
+- **Rubric nhanh:**
+  - Scope creep: nhẹ (polish F6/F2 cùng phiên S4) — chấp nhận được
+  - Design/pixel: giữ mint/cream/charcoal, không Skip
+  - SQL/migration: không SQL mới phiên này; S3 vẫn cần `playlists` SQL nếu chưa chạy
+  - Smoke: agent chưa chạy browser; cần user smoke mobile PWA
 - **Nợ phiên sau:**
-  1. Smoke Add to Home Screen trên Android
-  2. Optional: SW cache static (chưa làm — tránh rủi ro auth)
+  1. Smoke Add to Home Screen (Android Chrome)
+  2. Xác nhận đã chạy `20260321_sprint3_playlists.sql` + Realtime
+  3. Optional: SW static cache nếu muốn offline shell
+- **Ghi chú agent:** Roadmap S0–S4 epic chính đều `done`. Working tree clean, `main` = `origin/main`.

@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useStore } from '../store/useStore';
 import { createClient } from '../lib/supabase/client';
+import { playUiTick, playUiRoundClear, playUiPhaseEnd } from '../lib/uiSounds';
 
 export function useTimer(method) {
   const [isRunning, setIsRunning] = useState(false);
@@ -20,13 +21,17 @@ export function useTimer(method) {
   const sessionFocusTimeRef = useRef(0);
   const nextWaterReminderRef = useRef(45 * 60); // 45 phút
   const addFocusTime = useStore(state => state.addFocusTime);
+  const uiSoundEnabled = useStore(state => state.uiSoundEnabled);
 
   const clearWaterReminder = useCallback(() => setWaterReminder(false), []);
 
   const playNotification = useCallback(() => {
+    if (useStore.getState().uiSoundEnabled) {
+      playUiPhaseEnd();
+    }
     try {
       const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
-      audio.volume = 0.5;
+      audio.volume = 0.35;
       audio.play().catch(() => {});
     } catch (e) {}
   }, []);
@@ -35,7 +40,10 @@ export function useTimer(method) {
     playNotification();
 
     if (mode === 'work') {
-      // Ghi log lên Supabase
+      if (useStore.getState().uiSoundEnabled) {
+        playUiRoundClear();
+      }
+
       if (method.type !== 'stopwatch') {
         const supabase = createClient();
         supabase.auth.getUser().then(({ data: { user } }) => {
@@ -44,17 +52,8 @@ export function useTimer(method) {
               user_id: user.id,
               duration_minutes: parseInt(method.workMinutes || 25, 10)
             }).then((res) => {
-              console.log("Supabase Insert Response:", res);
               if (res.error) {
-                console.error("Lỗi ghi log học tập (chi tiết):", {
-                  message: res.error.message,
-                  details: res.error.details,
-                  hint: res.error.hint,
-                  code: res.error.code,
-                  full: res.error
-                });
-              } else {
-                console.log("Ghi log học tập thành công!");
+                console.error("Lỗi ghi log học tập:", res.error);
               }
             }).catch(err => {
               console.error("Lỗi Promise ghi log:", err);
@@ -99,7 +98,6 @@ export function useTimer(method) {
           addFocusTime(diff);
           sessionFocusTimeRef.current += diff;
           if (sessionFocusTimeRef.current >= nextWaterReminderRef.current) {
-            console.log("💧 KÍCH HOẠT NHẮC NƯỚC (Stopwatch)!");
             setWaterReminder(true);
             nextWaterReminderRef.current += 45 * 60;
           }
@@ -116,7 +114,6 @@ export function useTimer(method) {
           addFocusTime(diff);
           sessionFocusTimeRef.current += diff;
           if (sessionFocusTimeRef.current >= nextWaterReminderRef.current) {
-            console.log("💧 KÍCH HOẠT NHẮC NƯỚC (Timer)!");
             setWaterReminder(true);
             nextWaterReminderRef.current += 45 * 60;
           }
@@ -144,6 +141,7 @@ export function useTimer(method) {
   }, [isRunning, tick]);
 
   const toggleTimer = () => {
+    if (uiSoundEnabled) playUiTick();
     setIsRunning(prev => {
       if (!prev) {
         targetTimeRef.current = null;

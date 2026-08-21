@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { createClient } from '../../lib/supabase/client'
 import { useStore } from '../../store/useStore'
 import Link from 'next/link'
@@ -9,6 +9,7 @@ import PixelSnow from '../../components/PixelSnow/PixelSnow'
 import AvatarPicker from '../../components/UI/AvatarPicker'
 import FriendsPanel from '../../components/Social/FriendsPanel'
 import LeaderboardPanel from '../../components/Social/LeaderboardPanel'
+import FocusHeatmap from '../../components/Social/FocusHeatmap'
 import { ensureProfileRow } from '../../lib/profileSync'
 import { useCloudSync } from '../../hooks/useCloudSync'
 
@@ -25,11 +26,16 @@ export default function ProfilePage() {
   const [friendCode, setFriendCode] = useState('')
   const [uploading, setUploading] = useState(false)
   const [toast, setToast] = useState(null)
+  const friendsSectionRef = useRef(null)
   
-  const showToast = (message, type = 'success') => {
+  const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type })
     setTimeout(() => setToast(null), 3000)
-  }
+  }, [])
+
+  const scrollToFriends = useCallback(() => {
+    friendsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
   
   const customBackgrounds = useStore(state => state.customBackgrounds)
   const addCustomBackground = useStore(state => state.addCustomBackground)
@@ -327,8 +333,12 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <FriendsPanel userId={user.id} friendCode={friendCode} onToast={showToast} />
-          <LeaderboardPanel userId={user.id} />
+          <FocusHeatmap focusLogs={focusLogs} />
+
+          <div ref={friendsSectionRef}>
+            <FriendsPanel userId={user.id} friendCode={friendCode} onToast={showToast} />
+          </div>
+          <LeaderboardPanel userId={user.id} onGoFriends={scrollToFriends} />
         </div>
       </div>
 

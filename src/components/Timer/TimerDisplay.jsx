@@ -44,7 +44,7 @@ export default function TimerDisplay({ time, initialTime, mode, currentRound, to
           <div className="w-full mt-4">
             <div className="w-full h-2 bg-surface border-2 border-outline overflow-hidden rounded-sm relative">
               <div
-                className="h-full bg-mint transition-all duration-1000 ease-linear absolute left-0 top-0"
+                className="timer-progress-fill h-full bg-mint absolute left-0 top-0"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>

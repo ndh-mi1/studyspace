@@ -220,16 +220,73 @@
     font-family: var(--font-pixel), monospace;
     font-size: 0.7rem;
     color: #F3EFE7;
+    transition: background-color 0.12s ease, transform 0.1s ease;
+  }
+  .pixel-window-titlebar:hover {
+    background-color: #222222;
   }
   .pixel-window-dot {
     width: 8px;
     height: 8px;
     border: 1.5px solid;
     display: inline-block;
+    transition: transform 0.1s ease;
+  }
+  .pixel-window-dot:hover {
+    transform: translateY(1px);
   }
   .pixel-window-body {
     background-color: #F3EFE7;
     padding: 1rem;
+  }
+}
+
+/* Pixelated avatars / sprites */
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Pomodoro progress — mượt theo tick ~250ms */
+.timer-progress-fill {
+  transition: width 0.25s linear;
+}
+
+/* Music equalizer bars when playing */
+.music-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.music-eq span {
+  display: block;
+  width: 3px;
+  background: #34D399;
+  animation: musicEq 0.55s ease-in-out infinite alternate;
+}
+.music-eq span:nth-child(2) { animation-delay: 0.12s; height: 60%; }
+.music-eq span:nth-child(3) { animation-delay: 0.24s; height: 40%; }
+.music-eq span:nth-child(1) { height: 80%; }
+
+@keyframes musicEq {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-progress-fill,
+  .music-eq span,
+  .animate-pulse,
+  .animate-slide-up,
+  .animate-fade-up,
+  .stagger-1, .stagger-2, .stagger-3, .stagger-4, .stagger-5 {
+    animation: none !important;
+    transition: none !important;
+  }
+  .music-eq span {
+    transform: none;
+    height: 50% !important;
   }
 }
 

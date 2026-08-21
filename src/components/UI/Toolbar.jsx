@@ -399,14 +399,20 @@ export default function Toolbar({
               <div className="relative">
                 <button
                   onClick={() => { closeAllPopups(); setShowMusic(!showMusic) }}
-                  className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isMusicPlaying ? 'text-mint border-mint animate-pulse' : 'text-ivory'}`}
+                  className={`pixel-btn-dark pixel-btn-sm w-10 h-10 flex items-center justify-center ${isMusicPlaying ? 'text-mint border-mint' : 'text-ivory'}`}
                   title="Nhạc nền"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M9 18V5l12-2v13"/>
-                    <circle cx="6" cy="18" r="3"/>
-                    <circle cx="18" cy="16" r="3"/>
-                  </svg>
+                  {isMusicPlaying ? (
+                    <span className="music-eq" aria-hidden>
+                      <span /><span /><span />
+                    </span>
+                  ) : (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 18V5l12-2v13"/>
+                      <circle cx="6" cy="18" r="3"/>
+                      <circle cx="18" cy="16" r="3"/>
+                    </svg>
+                  )}
                 </button>
 
                 {showMusic && (
@@ -468,9 +474,8 @@ export default function Toolbar({
                                 <span>{track.icon || '🎵'}</span>
                                 <span className="truncate">{track.name}</span>
                                 {activeMusicId === track.id && isMusicPlaying && (
-                                  <span className="ml-auto flex h-2 w-2 relative shrink-0">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-mint opacity-75" />
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-mint" />
+                                  <span className="ml-auto music-eq shrink-0">
+                                    <span /><span /><span />
                                   </span>
                                 )}
                               </button>
@@ -486,6 +491,16 @@ export default function Toolbar({
                             </div>
                           ))}
                         </div>
+
+                        {(customMusicTracks || []).length === 0 && (
+                          <div className="border border-dashed border-charcoal/30 p-2 flex items-center gap-2">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/avatars/cat.png" alt="" className="w-8 h-8 pixelated border border-charcoal/40 object-cover" />
+                            <p className="font-pixel text-[9px] text-charcoal/60 leading-snug flex-1">
+                              Chưa có nhạc riêng. Bấm <span className="text-mint-dark">+ UP</span> để tải MP3 của bạn.
+                            </p>
+                          </div>
+                        )}
 
                         <p className="text-[9px] text-charcoal/50 font-pixel leading-snug">
                           Tối đa 5 bài · MP3/WAV/OGG · ≤12MB

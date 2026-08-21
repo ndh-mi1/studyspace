@@ -110,6 +110,12 @@ export const useStore = create(
         const key = todayKey();
         return get().dailyFocusTime[key] || 0;
       },
+
+      // ── UX / onboarding ────────────────────────────────────────────────
+      hasSeenSpaceTips: false,
+      setHasSeenSpaceTips: (v) => set({ hasSeenSpaceTips: !!v }),
+      uiSoundEnabled: true,
+      setUiSoundEnabled: (v) => set({ uiSoundEnabled: !!v }),
     }),
     {
       name: 'studyspace-storage',
@@ -128,6 +134,8 @@ export const useStore = create(
         customBackgrounds: state.customBackgrounds,
         customMusicTracks: state.customMusicTracks,
         dailyFocusTime: state.dailyFocusTime,
+        hasSeenSpaceTips: state.hasSeenSpaceTips,
+        uiSoundEnabled: state.uiSoundEnabled,
       }),
     }
   )

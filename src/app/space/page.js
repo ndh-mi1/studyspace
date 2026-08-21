@@ -11,6 +11,7 @@ import TimerControls from '../../components/Timer/TimerControls'
 import Toolbar from '../../components/UI/Toolbar'
 import NotePanel from '../../components/Notes/NotePanel'
 import LoadingScreen from '../../components/UI/LoadingScreen'
+import SpaceTips from '../../components/UI/SpaceTips'
 import { useCloudSync } from '../../hooks/useCloudSync'
 
 export default function StudySpace() {
@@ -213,6 +214,8 @@ export default function StudySpace() {
         isTimerVisible={isTimerVisible}
         onToggleTimer={() => setIsTimerVisible(!isTimerVisible)}
       />
+
+      <SpaceTips />
 
       <div className="crt-overlay pointer-events-none fixed inset-0 z-50" />
     </main>

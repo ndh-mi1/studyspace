@@ -1,0 +1,16 @@
+---
+description: Roadmap session ops — start/end review and plan-sync when scope drifts
+alwaysApply: true
+---
+
+# Roadmap & session ops
+
+Khi làm việc liên quan polish/UX/feature roadmap (`U*`, `F*`, `T*` hoặc file dưới `.agents/plans/`):
+
+1. **Đầu phiên:** follow `.agents/workflows/session-start.md`.
+2. **Cuối phiên (trước khi coi là xong):** follow `.agents/workflows/session-end-review.md` — append `.agents/plans/SESSION_LOG.md`, cập nhật bảng tiến độ trong `ux-features-roadmap.md`.
+3. **Khi lệch plan** (đổi AC, cắt/thêm scope, đổi thứ tự, plan sai so code): follow `.agents/workflows/plan-sync.md` — sửa roadmap + append `.agents/plans/PLAN_CHANGELOG.md` trong cùng phiên.
+4. Templates: `.agents/templates/session-review.md`, `plan-change.md`.
+5. Index: `.agents/workflows/README.md`.
+
+Không đánh epic `done` nếu AC chưa đạt. Không đóng phiên ở trạng thái `drift` chưa ghi changelog.

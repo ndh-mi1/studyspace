@@ -65,3 +65,19 @@ New schema changes: add a file under `supabase/migrations/` and tell the user to
 ## Cursor rules
 
 Project rules live in `.cursor/rules/*.mdc`. Skills under `.agents/skills/` are optional design helpers — use only when the task matches.
+
+## Roadmap plan
+
+Detailed UX + feature plan for agents: `.agents/plans/ux-features-roadmap.md` (epics U*, F*, T*, sprints S0–S4). Follow that file when implementing polish, gamification, social presence, or PWA work.
+
+## Agent session ops
+
+| Situation | Read / update |
+|-----------|----------------|
+| Start roadmap work | `.agents/workflows/session-start.md` |
+| End of coding session | `.agents/workflows/session-end-review.md` → append `SESSION_LOG.md` |
+| Plan drifted from reality | `.agents/workflows/plan-sync.md` → edit roadmap + append `PLAN_CHANGELOG.md` |
+| Index | `.agents/workflows/README.md` |
+| Templates | `.agents/templates/session-review.md`, `plan-change.md` |
+
+Cursor rule: `.cursor/rules/roadmap-workflow.mdc` (always apply).

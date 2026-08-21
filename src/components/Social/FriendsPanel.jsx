@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '../../lib/supabase/client'
 import { formatFocusMinutes } from '../../lib/profileSync'
+import EmptyPixel from '../UI/EmptyPixel'
 
 function describeSupabaseError(error) {
   if (!error) return 'Lỗi không xác định'
@@ -293,9 +294,13 @@ export default function FriendsPanel({ userId, friendCode, onToast }) {
 
       <p className="text-xs text-gray-400 mb-2 tracking-wider">DANH SÁCH ({friends.length})</p>
       {friends.length === 0 ? (
-        <div className="border border-dashed border-outline/50 p-6 text-center text-gray-500 text-xs">
-          CHƯA CÓ BẠN. GỬI MÃ CỦA BẠN HOẶC NHẬP MÃ CỦA HỌ.
-        </div>
+        <EmptyPixel
+          imageSrc="/avatars/cat.png"
+          title="CHƯA CÓ BẠN BÈ"
+          body="Sao chép mã của bạn rồi gửi cho bạn học — hoặc nhập mã của họ phía trên."
+          actionLabel="SAO CHÉP MÃ CỦA TÔI"
+          onAction={copyCode}
+        />
       ) : (
         <div className="space-y-2 max-h-48 overflow-y-auto">
           {friends.map((p) => (

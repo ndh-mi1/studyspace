@@ -50,32 +50,47 @@ export default function StreakBadgePanel({
                   return (
                     <div
                       key={b.id}
-                      className={`border-2 p-2 flex flex-col gap-1 min-h-[88px] transition-opacity ${
+                      className={`border-2 p-2 flex flex-col gap-1.5 min-h-[92px] transition-all ${
                         unlocked
-                          ? `${rarity.border} bg-black/40`
-                          : 'border-outline/30 bg-black/20 opacity-40'
+                          ? `${rarity.border} ${rarity.cardBg}`
+                          : 'border-outline/25 bg-black/25 opacity-35 grayscale'
                       }`}
                       title={`${b.desc} · ${rarity.tag}`}
                     >
                       <div className="flex items-start justify-between gap-1">
                         <span
-                          className={`w-9 h-9 flex items-center justify-center border-2 font-pixel text-base leading-none ${
+                          className={`w-9 h-9 flex items-center justify-center border-2 font-pixel text-lg leading-none ${
                             unlocked
                               ? `${rarity.iconBox} ${rarity.iconFilter || ''}`
-                              : 'border-outline text-gray-600 bg-black/30'
+                              : 'border-outline/50 text-gray-600 bg-black/40'
                           }`}
                           aria-hidden
                         >
                           {b.glyph}
                         </span>
-                        <span className={`text-[7px] font-pixel tracking-wider ${unlocked ? rarity.glow : 'text-gray-600'}`}>
+                        <span
+                          className={`text-[7px] font-pixel tracking-wider ${
+                            unlocked ? rarity.glow : 'text-gray-600'
+                          }`}
+                        >
                           {rarity.tag}
                         </span>
                       </div>
-                      <p className={`text-[10px] font-pixel tracking-wide leading-tight ${unlocked ? rarity.glow : 'text-gray-500'}`}>
-                        {unlocked ? '★ ' : ''}{b.label}
+                      <p
+                        className={`text-[10px] font-pixel tracking-wide leading-tight ${
+                          unlocked ? `${rarity.glow} font-bold` : 'text-gray-500'
+                        }`}
+                      >
+                        {unlocked ? '★ ' : ''}
+                        {b.label}
                       </p>
-                      <p className="text-[8px] text-gray-500 font-pixel leading-snug flex-1">{b.desc}</p>
+                      <p
+                        className={`text-[8px] font-pixel leading-snug flex-1 ${
+                          unlocked ? 'text-ivory/70' : 'text-gray-600'
+                        }`}
+                      >
+                        {b.desc}
+                      </p>
                     </div>
                   )
                 })}

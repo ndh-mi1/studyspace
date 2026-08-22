@@ -240,31 +240,35 @@ export const BADGE_CATEGORIES = [
 
 export const RARITY_STYLE = {
   common: {
-    border: 'border-cream/60',
-    glow: 'text-cream',
+    border: 'border-mint',
+    glow: 'text-mint',
     tag: 'THƯỜNG',
-    iconBox: 'border-cream/70 bg-cream/15 text-cream',
-    iconFilter: '',
+    cardBg: 'bg-mint/10 shadow-[0_0_18px_rgba(52,211,153,0.25)]',
+    iconBox: 'border-mint bg-mint/25 text-mint shadow-[0_0_12px_rgba(52,211,153,0.55)]',
+    iconFilter: 'brightness-125',
   },
   rare: {
     border: 'border-pixel-blue',
     glow: 'text-sky-300',
     tag: 'HIẾM',
-    iconBox: 'border-pixel-blue bg-sky-500/25 text-sky-200 shadow-[0_0_14px_rgba(96,165,250,0.55)]',
+    cardBg: 'bg-sky-500/10 shadow-[0_0_18px_rgba(96,165,250,0.3)]',
+    iconBox: 'border-pixel-blue bg-sky-500/30 text-sky-100 shadow-[0_0_14px_rgba(96,165,250,0.65)]',
     iconFilter: 'brightness-125 saturate-150 contrast-110',
   },
   epic: {
     border: 'border-pixel-orange',
     glow: 'text-orange-300',
     tag: 'SỬ THI',
-    iconBox: 'border-pixel-orange bg-orange-500/25 text-orange-200 shadow-[0_0_14px_rgba(249,115,22,0.5)]',
+    cardBg: 'bg-orange-500/10 shadow-[0_0_18px_rgba(249,115,22,0.3)]',
+    iconBox: 'border-pixel-orange bg-orange-500/30 text-orange-100 shadow-[0_0_14px_rgba(249,115,22,0.6)]',
     iconFilter: 'brightness-125 saturate-150',
   },
   legend: {
     border: 'border-yellow-400',
     glow: 'text-yellow-300',
     tag: 'HUYỀN THOẠI',
-    iconBox: 'border-yellow-400 bg-yellow-400/20 text-yellow-200 shadow-[0_0_16px_rgba(251,191,36,0.55)]',
+    cardBg: 'bg-yellow-400/10 shadow-[0_0_20px_rgba(251,191,36,0.35)]',
+    iconBox: 'border-yellow-400 bg-yellow-400/25 text-yellow-100 shadow-[0_0_16px_rgba(251,191,36,0.65)]',
     iconFilter: 'brightness-125 saturate-150',
   },
 }
